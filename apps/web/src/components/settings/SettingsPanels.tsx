@@ -2503,7 +2503,11 @@ export function AboutSettingsPanel() {
   const telemetryOff = managedTelemetryOffMessage(primaryPolicy, messages);
   return (
     <SettingsPageContainer>
-      <SettingsSection id="about" title={gt`App`}>
+      <SettingsSection
+        id="about"
+        title={gt`App`}
+        description={gt`KaiCode is an unofficial fork of T3 Code maintained by Kairós Digital. It is not affiliated with or endorsed by T3 Tools, Inc.`}
+      >
         {primaryPolicy ? (
           <SettingsRow
             title={gt`Organization`}

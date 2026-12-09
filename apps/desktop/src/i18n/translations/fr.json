@@ -1,5 +1,5 @@
 {
-  "eb8939d7f18bd058": "Échec du démarrage de T3 Code",
+  "b538ea913be1b7a3": "Échec du démarrage de KaiCode",
   "eb7a98801da6a8d7": "Ce home T3 n’est pas disponible",
   "0d4569fb5cff90e0": "Recherche d’une version plus récente…",
   "be924a534cb8ecc5": [
@@ -8,35 +8,29 @@
     " est disponible. Elle peut contenir un correctif."
   ],
   "72dea87608e4858d": ["Mettre à jour vers ", ["version"]],
-  "f5d6ce2d99bfd656": [
+  "09a350dddd3e586f": [
     "Téléchargement de ",
     ["version"],
-    ". T3 Code redémarrera une fois le téléchargement terminé."
+    ". KaiCode redémarrera une fois le téléchargement terminé."
   ],
-  "0bd4046617777107": [
+  "dd1f691a35c9fd37": [
     "Téléchargement de ",
     ["version"],
     " (",
     ["percent"],
-    " %). T3 Code redémarrera une fois le téléchargement terminé."
+    " %). KaiCode redémarrera une fois le téléchargement terminé."
   ],
-  "bf2b26aeee1552f1": [
-    "La version ",
-    ["version"],
-    " a démarré correctement sur cet ordinateur. Téléchargez-la et installez-la pour y revenir."
-  ],
-  "518893f91e445430": ["Télécharger ", ["version"]],
-  "60372d4553a730fd": "Obtenez une autre version depuis la page des versions.",
-  "c53bda742e62e95f": "Ouvrir les versions",
-  "d9798df2bfdb7606": "La politique gérée de votre organisation a empêché T3 Code de démarrer. Envoyez les détails ci-dessous à votre administrateur informatique.",
-  "c92718b6fe31d19d": "T3 Code n’a pas pu démarrer",
+  "a34419999426affa": ["La version ", ["version"], " a démarré correctement sur cet ordinateur."],
+  "ce6b4b8abbb8c6f8": "Ouvrir le dépôt KaiCode",
+  "a53e16b15173270e": "La politique gérée de votre organisation a empêché KaiCode de démarrer. Envoyez les détails ci-dessous à votre administrateur informatique.",
+  "ec5c7380c0ea86fd": "KaiCode n’a pas pu démarrer",
   "2a1bb6d6e945a5e9": "Copier les détails",
   "36376190a4b2e0fa": "Quitter",
   "8ac85f6f6b935f15": "Le serveur n’a écrit aucune sortie.",
-  "c7854618856ecd2f": [
+  "7651f71858a97e04": [
     "Version ",
     ["version"],
-    ". T3 Code réessaie en arrière-plan. Journaux : ",
+    ". KaiCode réessaie en arrière-plan. Journaux : ",
     ["logDir"]
   ],
   "4f12f349194f1c68": "Le backend WSL est toujours indisponible",

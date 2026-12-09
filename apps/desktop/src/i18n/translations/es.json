@@ -1,5 +1,5 @@
 {
-  "eb8939d7f18bd058": "T3 Code no pudo iniciarse",
+  "b538ea913be1b7a3": "KaiCode no pudo iniciarse",
   "eb7a98801da6a8d7": "Este directorio de T3 no está disponible",
   "0d4569fb5cff90e0": "Buscando una versión más reciente…",
   "be924a534cb8ecc5": [
@@ -8,35 +8,29 @@
     " está disponible. Puede incluir una corrección."
   ],
   "72dea87608e4858d": ["Actualizar a ", ["version"]],
-  "f5d6ce2d99bfd656": [
+  "09a350dddd3e586f": [
     "Descargando ",
     ["version"],
-    ". T3 Code se reiniciará cuando termine la descarga."
+    ". KaiCode se reiniciará cuando termine la descarga."
   ],
-  "0bd4046617777107": [
+  "dd1f691a35c9fd37": [
     "Descargando ",
     ["version"],
     " (",
     ["percent"],
-    " %). T3 Code se reiniciará cuando termine la descarga."
+    " %). KaiCode se reiniciará cuando termine la descarga."
   ],
-  "bf2b26aeee1552f1": [
-    "La versión ",
-    ["version"],
-    " se inició correctamente en este ordenador. Descárgala e instálala para volver a ella."
-  ],
-  "518893f91e445430": ["Descargar ", ["version"]],
-  "60372d4553a730fd": "Consigue otra versión en la página de versiones.",
-  "c53bda742e62e95f": "Abrir versiones",
-  "d9798df2bfdb7606": "La política gestionada de tu organización impidió que T3 Code se iniciara. Envía los detalles de abajo a tu administrador de TI.",
-  "c92718b6fe31d19d": "T3 Code no pudo iniciarse",
+  "a34419999426affa": ["La versión ", ["version"], " se inició correctamente en este ordenador."],
+  "ce6b4b8abbb8c6f8": "Abrir el repositorio de KaiCode",
+  "a53e16b15173270e": "La política gestionada de tu organización impidió que KaiCode se iniciara. Envía los detalles de abajo a tu administrador de TI.",
+  "ec5c7380c0ea86fd": "KaiCode no pudo iniciarse",
   "2a1bb6d6e945a5e9": "Copiar detalles",
   "36376190a4b2e0fa": "Salir",
   "8ac85f6f6b935f15": "El servidor no escribió ninguna salida.",
-  "c7854618856ecd2f": [
+  "7651f71858a97e04": [
     "Versión ",
     ["version"],
-    ". T3 Code lo vuelve a intentar en segundo plano. Registros: ",
+    ". KaiCode lo vuelve a intentar en segundo plano. Registros: ",
     ["logDir"]
   ],
   "4f12f349194f1c68": "El backend de WSL sigue sin estar disponible",

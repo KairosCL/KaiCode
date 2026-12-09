@@ -2776,18 +2776,15 @@ export function resolveDesktopWebAssetBrand(version: string): WebAssetBrand {
 }
 
 export function resolveDesktopBuildIconAssets(version: string): DesktopBuildIconAssets {
-  if (resolveDesktopUpdateChannel(version) === "nightly") {
-    return {
-      macIconPng: BRAND_ASSET_PATHS.nightlyMacIconPng,
-      linuxIconPng: BRAND_ASSET_PATHS.nightlyLinuxIconPng,
-      windowsIconIco: BRAND_ASSET_PATHS.nightlyWindowsIconIco,
-    };
-  }
-
+  const nightly = resolveDesktopUpdateChannel(version) === "nightly";
   return {
-    macIconPng: BRAND_ASSET_PATHS.productionMacIconPng,
-    linuxIconPng: BRAND_ASSET_PATHS.productionLinuxIconPng,
-    windowsIconIco: BRAND_ASSET_PATHS.productionWindowsIconIco,
+    macIconPng: nightly
+      ? BRAND_ASSET_PATHS.nightlyMacIconPng
+      : BRAND_ASSET_PATHS.productionMacIconPng,
+    linuxIconPng: "apps/web/public/kaicode.png",
+    windowsIconIco: nightly
+      ? BRAND_ASSET_PATHS.nightlyWindowsIconIco
+      : BRAND_ASSET_PATHS.productionWindowsIconIco,
   };
 }
 
@@ -2970,6 +2967,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   }
 
   if (platform === "linux") {
+    buildConfig.productName = updateChannel === "nightly" ? "KaiCode (Nightly)" : "KaiCode";
+    buildConfig.artifactName = "KaiCode-${version}-${arch}.${ext}";
     // Pin the static AppImage runtime so hosts with only FUSE 3 do not need libfuse2.
     buildConfig.toolsets = { appimage: "1.0.3" };
     const path = yield* Path.Path;
@@ -2981,10 +2980,10 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
-      maintainer: "T3 Tools <hello@t3.codes>",
+      maintainer: "Kairós Digital <217657647+eris-kai@users.noreply.github.com>",
       protocols: [
         {
-          name: "T3 Code",
+          name: "KaiCode",
           schemes: ["t3code", "t3code-dev"],
         },
       ],
@@ -2996,12 +2995,10 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       },
     };
     // electron-updater replaces an installed AppImage in place only when its name has no x.y.z version.
-    if (buildConfig.publish) {
-      buildConfig.appImage = {
-        artifactName:
-          updateChannel === "nightly" ? "T3-Code-Nightly-${arch}.${ext}" : "T3-Code-${arch}.${ext}",
-      };
-    }
+    buildConfig.appImage = {
+      artifactName:
+        updateChannel === "nightly" ? "KaiCode-Nightly-${arch}.${ext}" : "KaiCode-${arch}.${ext}",
+    };
     buildConfig.deb = {
       // FPM runs outside the staged app directory, so source paths must be absolute.
       fpm: [
@@ -4104,10 +4101,13 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     private: true,
     packageManager: rootPackageJson.packageManager,
     description:
-      "T3 Code is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
+      options.platform === "linux"
+        ? "KaiCode is an unofficial fork of T3 Code maintained by Kairós Digital."
+        : "T3 Code is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
     license: "MIT",
-    homepage: "https://t3.codes",
-    author: "T3 Tools",
+    homepage:
+      options.platform === "linux" ? "https://github.com/KairosCL/KaiCode" : "https://t3.codes",
+    author: options.platform === "linux" ? "Kairós Digital" : "T3 Tools",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(
       options.platform,

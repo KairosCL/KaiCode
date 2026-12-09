@@ -21,6 +21,7 @@ import {
   BuildCommandFailedError,
   readWorkspaceConfig,
   createBuildConfig,
+  resolveDesktopBuildIconAssets,
   DESKTOP_FILE_EXCLUSIONS,
   packWindowsServerAsar,
   renderMacPasskeyEntitlements,
@@ -393,17 +394,28 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
 
   it.effect("names updatable AppImages without a version and apart per channel", () =>
     Effect.gen(function* () {
-      const appImageName = (version: string) =>
+      const linuxIdentity = (version: string) =>
         createBuildConfig("linux", "AppImage", version, false, false, undefined, undefined).pipe(
-          Effect.map((config) => (config.appImage as { artifactName: string }).artifactName),
+          Effect.map((config) => ({
+            name: config.productName,
+            artifact: (config.appImage as { artifactName: string }).artifactName,
+            icon: resolveDesktopBuildIconAssets(version).linuxIconPng,
+          })),
         );
 
-      const stable = yield* appImageName("0.0.37");
-      const nightly = yield* appImageName("0.0.38-nightly.20261026.3740");
+      const stable = yield* linuxIdentity("0.0.37");
+      const nightly = yield* linuxIdentity("0.0.38-nightly.20261026.3740");
 
-      assert.notInclude(stable, "${version}");
-      assert.notInclude(nightly, "${version}");
-      assert.notEqual(stable, nightly);
+      assert.deepEqual(stable, {
+        name: "KaiCode",
+        artifact: "KaiCode-${arch}.${ext}",
+        icon: "apps/web/public/kaicode.png",
+      });
+      assert.deepEqual(nightly, {
+        name: "KaiCode (Nightly)",
+        artifact: "KaiCode-Nightly-${arch}.${ext}",
+        icon: "apps/web/public/kaicode.png",
+      });
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(

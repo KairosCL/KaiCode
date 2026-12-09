@@ -18902,6 +18902,7 @@
   "a468efeb1dea3419": "Inspect processes, resource use, and logs on this environment.",
   "87cd79254ab0a7e9": "Inspect processes, resource use, and logs on one environment at a time.",
   "191fbce0f977ee6b": "App",
+  "4ba46c0e74b171c5": "KaiCode is an unofficial fork of T3 Code maintained by Kairós Digital. It is not affiliated with or endorsed by T3 Tools, Inc.",
   "479399190a553894": "Organization",
   "515276a96c03e6f4": [
     "This environment is managed by ",
@@ -20989,7 +20990,6 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

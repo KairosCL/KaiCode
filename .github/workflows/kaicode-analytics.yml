@@ -29,9 +29,29 @@ jobs:
             !/.repos/
           sparse-checkout-cone-mode: false
 
+      - name: Check KaiCode startup and Linux branding
+        if: runner.os == 'Linux'
+        run: node .github/scripts/check-kaicode-brand.mjs
+
       - uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --frozen-lockfile --filter t3... --filter @t3tools/desktop... --filter @t3tools/monorepo
+          install-args: >-
+            --frozen-lockfile --filter t3... --filter @t3tools/desktop... --filter @t3tools/monorepo
+            ${{ runner.os == 'Linux' && '--filter @t3tools/scripts...' || '' }}
+
+      - name: Check Linux launcher identity
+        if: runner.os == 'Linux'
+        working-directory: apps/desktop
+        run: vp test run --config ../../vite.config.ts --dir . src/app/DesktopPreReadyPlatform.test.ts
+
+      - name: Check stable and nightly AppImage identities
+        if: runner.os == 'Linux'
+        working-directory: scripts
+        run: |
+          report="$RUNNER_TEMP/kaicode-appimage-tests.json"
+          vp test run --config ../vite.config.ts --dir . build-desktop-artifact.test.ts \
+            -t 'names updatable AppImages' --reporter=default --reporter=json --outputFile.json="$report"
+          jq -e '.numPassedTests > 0' "$report"
 
       - name: Check product events, agent feedback and relay tracing
         working-directory: apps/server

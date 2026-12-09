@@ -19017,6 +19017,7 @@
   "a468efeb1dea3419": "Granska processer, resursanvändning och loggar i den här miljön.",
   "87cd79254ab0a7e9": "Granska processer, resursanvändning och loggar i en miljö i taget.",
   "191fbce0f977ee6b": "App",
+  "4ba46c0e74b171c5": "KaiCode är en inofficiell fork av T3 Code som underhålls av Kairós Digital. Projektet är fristående från T3 Tools, Inc. och har inte företagets godkännande.",
   "479399190a553894": "Organisation",
   "515276a96c03e6f4": [
     "Miljön hanteras av ",
@@ -21146,7 +21147,6 @@
   "5d79960ab601b701": "Välj kortkommando",
   "2fbd421139ce3c29": "Gå tillbaka",
   "c4828c33d09ed09c": "Gå framåt",
-  "18600b36873c0a35": "T3 Code start",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
