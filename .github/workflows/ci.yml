@@ -1,10 +1,15 @@
 name: CI
 
 on:
+  # KaiCode patch PRs have their own GitHub-hosted Linux and macOS checks.
   pull_request:
+    branches-ignore: [kaicode]
   push:
     branches:
       - main
+      # Request the full Blacksmith suite, including macOS, for the checked-out commit.
+      # git push origin HEAD:refs/heads/ci/full/$(git rev-parse --short HEAD)
+      - "ci/full/**"
 
 permissions:
   contents: read
@@ -562,7 +567,7 @@ jobs:
           --verify-hits 1 apps/server
 
       - name: Save Vitest module cache
-        if: github.event_name == 'push' && steps.changes.outputs.test_server != 'false'
+        if: github.ref == 'refs/heads/main' && steps.changes.outputs.test_server != 'false'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vitest-cache
