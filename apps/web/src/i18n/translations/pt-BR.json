@@ -13208,26 +13208,8 @@
   ],
   "e91952ce5869d80c": "agora",
   "216ab7514aea1d61": "Começar sem agente",
-  "b089e0792d542bed": [
-    "O T3 Code coleta dados de uso do produto pseudonimizados para melhorar o app. Para recusar, consulte a",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidade"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Consulte a",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidade"
-    },
-    "."
-  ],
+  "7177e38d4585682b": [["app"], " só envia dados de uso se você ativar essa opção."],
+  "cd825b3a2c3ddec6": "Guia de telemetria",
   "f77d000c0710f066": "Ativar",
   "867aad9fa51d58df": "Configurar todos",
   "d45aa3e45e1f98e3": [
