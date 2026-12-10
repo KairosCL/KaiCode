@@ -13189,12 +13189,10 @@
   "41c978af6006ea19": "Más agentes en el ACP Registry",
   "2e2db5059c528f47": "Explorar",
   "53d6f3510e1d2505": "Trae tus proyectos",
-  "01c6bbc1f4d6794d": [
-    "T3 Code puede leer tu historial de sesiones de ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " puede leer tu historial de sesiones de ",
+    ["agents"],
     " para encontrar las carpetas en las que trabajaste y sus remotos de git."
   ],
   "f38cfff76578bff1": "Buscar mis proyectos",

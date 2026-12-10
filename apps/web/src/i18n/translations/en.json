@@ -12973,12 +12973,10 @@
   "41c978af6006ea19": "More agents in the ACP Registry",
   "2e2db5059c528f47": "Browse",
   "53d6f3510e1d2505": "Bring in your projects",
-  "01c6bbc1f4d6794d": [
-    "T3 Code can read your ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " can read your ",
+    ["agents"],
     " session history to find the folders you worked in, and their git remotes."
   ],
   "f38cfff76578bff1": "Find my projects",

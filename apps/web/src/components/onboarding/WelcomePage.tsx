@@ -943,10 +943,7 @@ function FindProjectsSection({
             <T>Bring in your projects</T>
           </span>
           <span className="block text-xs text-muted-foreground">
-            <T>
-              T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
-              folders you worked in, and their git remotes.
-            </T>
+            {gt`${{ app: APP_BASE_NAME }} can read your ${{ agents: importSourcesLabel }} session history to find the folders you worked in, and their git remotes.`}
           </span>
         </span>
         <Button size="sm" variant="outline" disabled={disabled} onClick={() => void find()}>

@@ -13124,12 +13124,10 @@
   "41c978af6006ea19": "Fler agenter i ACP Registry",
   "2e2db5059c528f47": "Bläddra",
   "53d6f3510e1d2505": "Ta med dina projekt",
-  "01c6bbc1f4d6794d": [
-    "T3 Code kan läsa din sessionshistorik från ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " kan läsa din sessionshistorik från ",
+    ["agents"],
     " för att hitta mapparna du arbetat i och deras git-remotes."
   ],
   "f38cfff76578bff1": "Hitta mina projekt",
