@@ -497,6 +497,44 @@ describe("DesktopShellEnvironment", () => {
       }).pipe(Effect.provide(NodeServices.layer)),
   );
 
+  it.effect("does not restore cached telemetry consent when only the fallback shell answers", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const stateDir = yield* fs.makeTempDirectoryScoped();
+      yield* fs.writeFileString(
+        `${stateDir}/shell-environment-cache.json`,
+        encodeCache({
+          version: 1,
+          key: '["linux","/test-home","/usr/bin/fish",""]',
+          fromUserShell: true,
+          environment: { PATH: "/fish/bin:/usr/bin", T3CODE_TELEMETRY_ENABLED: "true" },
+        }),
+      );
+
+      const env: NodeJS.ProcessEnv = { SHELL: "/usr/bin/fish", PATH: "/usr/bin" };
+      yield* runShellEnvironment({
+        env,
+        stateDir,
+        platform: "linux",
+        handler: (command) =>
+          command._tag === "StandardCommand" && command.command === "/bin/bash"
+            ? envOutput({ PATH: "/usr/bin" })
+            : { output: "", exitCode: 7 },
+        use: (service) =>
+          Effect.gen(function* () {
+            assert.isTrue(yield* service.awaitDiscovery);
+            assert.isFalse(yield* service.awaitUserShellDiscovery);
+            const snapshot = Option.getOrThrow(yield* Stream.runHead(service.updates));
+            assert.isTrue(snapshot.discovered);
+            assert.equal(snapshot.environment.PATH, "/fish/bin:/usr/bin");
+            assert.isNull(snapshot.environment.T3CODE_TELEMETRY_ENABLED);
+            assert.isUndefined(env.T3CODE_TELEMETRY_ENABLED);
+            return true;
+          }),
+      });
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
+
   it.effect("rejects PATH output from a failed shell and tries the next candidate", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { SHELL: "/bin/failing", PATH: "/usr/bin" };

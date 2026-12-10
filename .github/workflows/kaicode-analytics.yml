@@ -42,6 +42,5 @@ jobs:
         run: vp test run --config ../../vite.config.ts --dir . src/otelEnvironment.test.ts
 
       - name: Check desktop shell discovery
-        if: runner.os == 'macOS'
         working-directory: apps/desktop
         run: vp test run --config ../../vite.config.ts --dir . src/shell/DesktopShellEnvironment.test.ts

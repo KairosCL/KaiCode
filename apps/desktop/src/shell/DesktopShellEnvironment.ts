@@ -1,4 +1,5 @@
 import { DesktopShellEnvironmentSnapshot, ShellEnvironmentPatch } from "@t3tools/contracts";
+import { isTelemetryOptOut } from "@t3tools/shared/otelEnvironment";
 import {
   applyShellEnvironment,
   buildEnvironmentCaptureCommand,
@@ -896,6 +897,8 @@ export const make = Effect.gen(function* () {
         const cached = Object.fromEntries(
           CACHED_ENV_NAMES.flatMap((name) => {
             const value = cache.value.environment[name];
+            // A cached opt-in can outlive its removal from the user's login profile.
+            if (name === "T3CODE_TELEMETRY_ENABLED" && !isTelemetryOptOut(value)) return [];
             // mise's metadata must describe the cached PATH entries restored alongside it.
             if (name !== "PATH" && name !== "__MISE_DIFF" && inherited[name] !== undefined)
               return [];
