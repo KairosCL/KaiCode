@@ -44,13 +44,12 @@ import { msg, T, useGT, useLocale, useMessages, Var, plural, part } from "gt-rea
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
-import { MOBILE_APP_URL } from "../../branding";
+import { APP_BASE_NAME, MOBILE_APP_URL } from "../../branding";
 import { isElectron } from "../../env";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
 import { useCloudLinkState } from "../../cloud/cloudLinkState";
 import { hasCloudPublicConfig } from "../../cloud/publicConfig";
-import { PRIVACY_POLICY_URL } from "../../legalLinks";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { retryClerkLoad, useClerkLoadFailed } from "../clerk/clerkLoadFailure";
 import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
@@ -421,39 +420,19 @@ function WelcomeHeadline({
 
 function TelemetryNotice({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const messages = useMessages();
+  const gt = useGT();
   const telemetryOff = managedTelemetryOffMessage(useManagedPolicy(environmentId), messages);
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
-      {telemetryOff === undefined ? (
-        <T>
-          T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the{" "}
-          <a
-            className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
-            href={PRIVACY_POLICY_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            privacy policy
-          </a>
-          .
-        </T>
-      ) : (
-        <>
-          {telemetryOff}{" "}
-          <T>
-            See the{" "}
-            <a
-              className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
-              href={PRIVACY_POLICY_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              privacy policy
-            </a>
-            .
-          </T>
-        </>
-      )}
+      {telemetryOff ?? gt`${{ app: APP_BASE_NAME }} only sends product usage data if you opt in.`}{" "}
+      <a
+        className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
+        href="https://github.com/KairosCL/KaiCode/blob/kaicode/docs/user/telemetry.md"
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        <T>Telemetry guide</T>
+      </a>
     </p>
   );
 }
@@ -964,10 +943,7 @@ function FindProjectsSection({
             <T>Bring in your projects</T>
           </span>
           <span className="block text-xs text-muted-foreground">
-            <T>
-              T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
-              folders you worked in, and their git remotes.
-            </T>
+            {gt`${{ app: APP_BASE_NAME }} can read your ${{ agents: importSourcesLabel }} session history to find the folders you worked in, and their git remotes.`}
           </span>
         </span>
         <Button size="sm" variant="outline" disabled={disabled} onClick={() => void find()}>

@@ -7,8 +7,8 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#000000" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/kaicode.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/kaicode-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (() => {
@@ -439,10 +439,10 @@
         height: 96px;
       }
 
-      #boot-shell-logo {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
+      #boot-shell-name {
+        font:
+          600 24px system-ui,
+          sans-serif;
       }
 
       #boot-shell-progress {
@@ -690,13 +690,13 @@
       if (desktopDisplayName) document.title = desktopDisplayName;
     </script>
     <!-- vite.config.ts stamps the web build's channel into this title. -->
-    <title>T3 Code</title>
+    <title>KaiCode</title>
   </head>
   <body>
     <div id="root">
       <div id="boot-shell">
-        <div id="boot-shell-card" aria-label="T3 Code splash screen">
-          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="T3 Code" />
+        <div id="boot-shell-card" aria-label="KaiCode splash screen">
+          <span id="boot-shell-name">KaiCode</span>
           <p id="boot-shell-progress" role="status" aria-live="polite"></p>
         </div>
       </div>

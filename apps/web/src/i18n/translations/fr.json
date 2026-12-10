@@ -13246,26 +13246,11 @@
   ],
   "e91952ce5869d80c": "maintenant",
   "216ab7514aea1d61": "Commencer sans agent",
-  "b089e0792d542bed": [
-    "T3 Code collecte des données d’utilisation du produit pseudonymisées pour améliorer l’app. Pour vous désinscrire, consultez la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politique de confidentialité"
-    },
-    "."
+  "7177e38d4585682b": [
+    ["app"],
+    " n’envoie des données d’utilisation que si vous activez cette option."
   ],
-  "b33f35083757b42c": [
-    "Consultez la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politique de confidentialité"
-    },
-    "."
-  ],
+  "cd825b3a2c3ddec6": "Guide de télémétrie",
   "f77d000c0710f066": "Activer",
   "867aad9fa51d58df": "Tout configurer",
   "d45aa3e45e1f98e3": [
@@ -13279,12 +13264,10 @@
   "41c978af6006ea19": "Plus d’agents dans l’ACP Registry",
   "2e2db5059c528f47": "Parcourir",
   "53d6f3510e1d2505": "Importez vos projets",
-  "01c6bbc1f4d6794d": [
-    "T3 Code peut lire votre historique de sessions ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " peut lire votre historique de sessions ",
+    ["agents"],
     " pour trouver les dossiers dans lesquels vous avez travaillé et leurs remotes git."
   ],
   "f38cfff76578bff1": "Trouver mes projets",
@@ -19222,6 +19205,7 @@
   "a468efeb1dea3419": "Inspectez les processus, l’utilisation des ressources et les journaux de cet environnement.",
   "87cd79254ab0a7e9": "Inspectez les processus, l’utilisation des ressources et les journaux d’un environnement à la fois.",
   "191fbce0f977ee6b": "App",
+  "4ba46c0e74b171c5": "KaiCode est un fork non officiel de T3 Code maintenu par Kairós Digital. Il n’est ni affilié à T3 Tools, Inc. ni approuvé par cette entreprise.",
   "479399190a553894": "Organisation",
   "515276a96c03e6f4": [
     "Cet environnement est géré par ",
@@ -21369,7 +21353,6 @@
   "5d79960ab601b701": "Choisir un raccourci",
   "2fbd421139ce3c29": "Revenir en arrière",
   "c4828c33d09ed09c": "Avancer",
-  "18600b36873c0a35": "Accueil T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

@@ -14288,26 +14288,8 @@
   ],
   "e91952ce5869d80c": "teraz",
   "216ab7514aea1d61": "Rozpocznij bez agenta",
-  "b089e0792d542bed": [
-    "T3 Code zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "polityka prywatności"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Zobacz",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politykę prywatności"
-    },
-    "."
-  ],
+  "7177e38d4585682b": [["app"], " wysyła dane o korzystaniu z aplikacji tylko za Twoją zgodą."],
+  "cd825b3a2c3ddec6": "Przewodnik po telemetrii",
   "f77d000c0710f066": "Włącz",
   "867aad9fa51d58df": "Skonfiguruj wszystkie",
   "d45aa3e45e1f98e3": [
@@ -14321,12 +14303,10 @@
   "41c978af6006ea19": "Więcej agentów w rejestrze ACP",
   "2e2db5059c528f47": "Przeglądaj",
   "53d6f3510e1d2505": "Zaimportuj swoje projekty",
-  "01c6bbc1f4d6794d": [
-    "T3 Code może odczytać historię sesji ",
-    {
-      "i": 1,
-      "v": "v"
-    },
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " może odczytać historię sesji ",
+    ["agents"],
     ", aby znaleźć foldery, w których pracowano, oraz ich zdalne repozytoria git."
   ],
   "f38cfff76578bff1": "Znajdź moje projekty",
@@ -20569,6 +20549,7 @@
   "a468efeb1dea3419": "Sprawdzaj procesy, użycie zasobów i logi w tym środowisku.",
   "87cd79254ab0a7e9": "Sprawdzaj procesy, użycie zasobów i logi w jednym środowisku naraz.",
   "191fbce0f977ee6b": "Aplikacja",
+  "4ba46c0e74b171c5": "KaiCode to nieoficjalny fork T3 Code utrzymywany przez Kairós Digital. Projekt nie jest powiązany z T3 Tools, Inc. ani nie ma poparcia tej firmy.",
   "479399190a553894": "Organizacja",
   "515276a96c03e6f4": [
     "To środowisko jest zarządzane przez ",
@@ -22775,7 +22756,6 @@
   "5d79960ab601b701": "Wybierz skrót",
   "2fbd421139ce3c29": "Wstecz",
   "c4828c33d09ed09c": "Do przodu",
-  "18600b36873c0a35": "Strona główna T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

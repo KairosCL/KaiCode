@@ -20,7 +20,7 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopObservability from "./DesktopObservability.ts";
 import * as DesktopState from "./DesktopState.ts";
 
-const RELEASES_URL = "https://github.com/pingdotgg/t3code/releases";
+const PROJECT_URL = "https://github.com/KairosCL/KaiCode";
 const LAST_STARTED_VERSION_FILE = "desktop-last-started-version";
 // Buttons are plain links to this host; will-navigate cancels them and runs the action.
 const ACTION_ORIGIN = "https://startup-recovery.invalid";
@@ -33,14 +33,13 @@ export type StartupRecoveryOffer =
   | { readonly _tag: "Checking" }
   | { readonly _tag: "Update"; readonly version: string }
   | { readonly _tag: "Downloading"; readonly version: string; readonly percent: number | null }
-  | { readonly _tag: "Reinstall"; readonly version: string }
-  | { readonly _tag: "Releases" }
+  | { readonly _tag: "Project"; readonly lastStartedVersion: string | null }
   | { readonly _tag: "ManagedPolicy" };
 
-const STARTUP_RECOVERY_ACTIONS = ["update", "reinstall", "releases", "copy", "quit"] as const;
+const STARTUP_RECOVERY_ACTIONS = ["update", "project", "copy", "quit"] as const;
 type StartupRecoveryAction = (typeof STARTUP_RECOVERY_ACTIONS)[number];
 
-/** Prefer a newer build, then the last build that started on this machine, then the releases page. */
+/** Offer an available update first; otherwise point to the fork and identify the last working version. */
 export function resolveStartupRecoveryOffer(
   update: DesktopUpdateState,
   lastStartedVersion: string | null,
@@ -59,15 +58,15 @@ export function resolveStartupRecoveryOffer(
   if (updateVersion !== null && updateVersion !== update.notAppliedVersion) {
     return { _tag: "Update", version: updateVersion };
   }
-  // A newer release can know a key this one refuses; an older one or the releases page cannot help.
+  // A newer release can know a key this one refuses; an older one cannot help.
   if (managedPolicy) return { _tag: "ManagedPolicy" };
   if (update.enabled && (update.status === "idle" || update.status === "checking")) {
     return { _tag: "Checking" };
   }
-  if (lastStartedVersion !== null && lastStartedVersion !== update.currentVersion) {
-    return { _tag: "Reinstall", version: lastStartedVersion };
-  }
-  return { _tag: "Releases" };
+  return {
+    _tag: "Project",
+    lastStartedVersion: lastStartedVersion === update.currentVersion ? null : lastStartedVersion,
+  };
 }
 
 const escapeHtml = (value: string) =>
@@ -94,30 +93,28 @@ function describeOffer(offer: StartupRecoveryOffer): { text: string; action: str
         text:
           offer.percent === null
             ? m(
-                msg`Downloading ${{ version: offer.version }}. T3 Code restarts when the download is done.`,
+                msg`Downloading ${{ version: offer.version }}. KaiCode restarts when the download is done.`,
               )
             : m(
-                msg`Downloading ${{ version: offer.version }} (${{ percent: String(Math.floor(offer.percent / 10) * 10) }}%). T3 Code restarts when the download is done.`,
+                msg`Downloading ${{ version: offer.version }} (${{ percent: String(Math.floor(offer.percent / 10) * 10) }}%). KaiCode restarts when the download is done.`,
               ),
         action: "",
       };
-    case "Reinstall":
+    case "Project":
       return {
-        text: m(
-          msg`Version ${{ version: offer.version }} started correctly on this computer. Download it and install it to go back.`,
-        ),
-        action: actionLink("reinstall", m(msg`Download ${{ version: offer.version }}`), true),
-      };
-    case "Releases":
-      return {
-        text: m(msg("Get a different version from the releases page.")),
-        action: actionLink("releases", m(msg("Open releases")), true),
+        text:
+          offer.lastStartedVersion === null
+            ? ""
+            : m(
+                msg`Version ${{ version: offer.lastStartedVersion }} started correctly on this computer.`,
+              ),
+        action: actionLink("project", m(msg("Open the KaiCode repository")), true),
       };
     case "ManagedPolicy":
       return {
         text: m(
           msg(
-            "Your organization's managed policy stopped T3 Code from starting. Send the details below to your IT administrator.",
+            "Your organization's managed policy stopped KaiCode from starting. Send the details below to your IT administrator.",
           ),
         ),
         action: "",
@@ -133,7 +130,7 @@ function buildStartupRecoveryHtml(input: {
 }): string {
   const offer = describeOffer(input.offer);
   const output = input.failure.output.trim();
-  const title = escapeHtml(m(msg("T3 Code could not start")));
+  const title = escapeHtml(m(msg("KaiCode could not start")));
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${title}</title><style>
 :root{color-scheme:light dark;--bg:#fff;--fg:#111;--muted:#666;--line:#ddd;--code:#f4f4f4}
 @media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#fff;--muted:#999;--line:#333;--code:#111}}
@@ -147,10 +144,10 @@ pre{flex:1;min-height:60px;margin:0;overflow:auto;background:var(--code);border:
 </style></head><body>
 <h1>${title}</h1>
 <p>${escapeHtml(input.failure.reason)}</p>
-<p>${escapeHtml(offer.text)}</p>
+${offer.text ? `<p>${escapeHtml(offer.text)}</p>` : ""}
 <div class="actions">${offer.action}${actionLink("copy", m(msg("Copy details")))}${actionLink("quit", m(msg({ context: "button, quits the app" })`Quit`))}</div>
 <pre>${escapeHtml(output.length > 0 ? output : m(msg("The server wrote no output.")))}</pre>
-<p class="muted">${escapeHtml(m(msg`Version ${{ version: input.appVersion }}. T3 Code tries again in the background. Logs: ${{ logDir: input.logDir }}`))}</p>
+<p class="muted">${escapeHtml(m(msg`Version ${{ version: input.appVersion }}. KaiCode tries again in the background. Logs: ${{ logDir: input.logDir }}`))}</p>
 </body></html>`;
 }
 
@@ -239,19 +236,14 @@ export const listen: Effect.Effect<
         yield* updates.installPrepared(downloadedVersion);
         return;
       }
-      case "reinstall":
-        if (current._tag === "Reinstall") {
-          yield* electronShell.openExternal(`${RELEASES_URL}/tag/v${current.version}`);
-        }
-        return;
-      case "releases":
-        yield* electronShell.openExternal(RELEASES_URL);
+      case "project":
+        yield* electronShell.openExternal(PROJECT_URL);
         return;
       case "copy": {
         const failure = yield* Ref.get(failureRef);
         if (Option.isNone(failure)) return;
         yield* electronShell.copyText(
-          `T3 Code ${environment.appVersion} (${environment.platform} ${environment.processArch}) could not start.\n${failure.value.reason}\n\n${failure.value.output}`,
+          `KaiCode ${environment.appVersion} (${environment.platform} ${environment.processArch}) could not start.\n${failure.value.reason}\n\n${failure.value.output}`,
         );
         return;
       }
@@ -286,7 +278,7 @@ export const listen: Effect.Effect<
           minWidth: 420,
           minHeight: 320,
           show: false,
-          title: m(msg("T3 Code could not start")),
+          title: m(msg("KaiCode could not start")),
           autoHideMenuBar: true,
           backgroundColor: shouldUseDarkColors ? "#000000" : "#ffffff",
           webPreferences: {

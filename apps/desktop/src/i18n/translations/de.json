@@ -1,5 +1,5 @@
 {
-  "eb8939d7f18bd058": "T3 Code konnte nicht gestartet werden",
+  "b538ea913be1b7a3": "KaiCode konnte nicht gestartet werden",
   "eb7a98801da6a8d7": "Dieses T3-Home ist nicht verfügbar",
   "0d4569fb5cff90e0": "Nach einer neueren Version wird gesucht…",
   "be924a534cb8ecc5": [
@@ -8,33 +8,27 @@
     " ist verfügbar. Sie enthält möglicherweise eine Korrektur."
   ],
   "72dea87608e4858d": ["Auf ", ["version"], " aktualisieren"],
-  "f5d6ce2d99bfd656": [
+  "09a350dddd3e586f": [
     ["version"],
-    " wird heruntergeladen. T3 Code startet neu, wenn der Download fertig ist."
+    " wird heruntergeladen. KaiCode startet neu, wenn der Download fertig ist."
   ],
-  "0bd4046617777107": [
+  "dd1f691a35c9fd37": [
     ["version"],
     " wird heruntergeladen (",
     ["percent"],
-    " %). T3 Code startet neu, wenn der Download fertig ist."
+    " %). KaiCode startet neu, wenn der Download fertig ist."
   ],
-  "bf2b26aeee1552f1": [
-    "Version ",
-    ["version"],
-    " lief auf diesem Computer korrekt. Lade sie herunter und installiere sie, um zurückzuwechseln."
-  ],
-  "518893f91e445430": [["version"], " herunterladen"],
-  "60372d4553a730fd": "Hol dir eine andere Version von der Release-Seite.",
-  "c53bda742e62e95f": "Releases öffnen",
-  "d9798df2bfdb7606": "Die verwaltete Richtlinie deiner Organisation hat den Start von T3 Code verhindert. Sende die folgenden Details an deinen IT-Administrator.",
-  "c92718b6fe31d19d": "T3 Code konnte nicht starten",
+  "a34419999426affa": ["Version ", ["version"], " lief auf diesem Computer korrekt."],
+  "ce6b4b8abbb8c6f8": "KaiCode-Repository öffnen",
+  "a53e16b15173270e": "Die verwaltete Richtlinie deiner Organisation hat den Start von KaiCode verhindert. Sende die folgenden Details an deinen IT-Administrator.",
+  "ec5c7380c0ea86fd": "KaiCode konnte nicht starten",
   "2a1bb6d6e945a5e9": "Details kopieren",
   "36376190a4b2e0fa": "Beenden",
   "8ac85f6f6b935f15": "Der Server hat keine Ausgabe geschrieben.",
-  "c7854618856ecd2f": [
+  "7651f71858a97e04": [
     "Version ",
     ["version"],
-    ". T3 Code versucht es im Hintergrund erneut. Logs: ",
+    ". KaiCode versucht es im Hintergrund erneut. Logs: ",
     ["logDir"]
   ],
   "4f12f349194f1c68": "Das WSL-Backend ist weiterhin nicht verfügbar",

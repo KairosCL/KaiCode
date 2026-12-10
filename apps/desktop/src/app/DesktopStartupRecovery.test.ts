@@ -39,10 +39,10 @@ describe("resolveStartupRecoveryOffer", () => {
     ).toEqual({ _tag: "Update", version: "0.1.4" });
   });
 
-  it("offers the last version that started when no update exists", () => {
+  it("identifies the last working version when linking to the project", () => {
     expect(resolveStartupRecoveryOffer(updateState({ status: "up-to-date" }), "0.1.2")).toEqual({
-      _tag: "Reinstall",
-      version: "0.1.2",
+      _tag: "Project",
+      lastStartedVersion: "0.1.2",
     });
   });
 });
@@ -135,7 +135,10 @@ it.effect.each([
       yield* Deferred.await(checked);
       expect(loaded.length).toBe(shouldRecover ? 1 : 0);
       if (shouldRecover) {
-        expect(decodeURIComponent(loaded[0]!)).toContain("Failure details");
+        const html = decodeURIComponent(loaded[0]!);
+        expect(html).toContain("Failure details");
+        expect(html).toContain("<title>KaiCode could not start</title>");
+        expect(html).toContain("Open the KaiCode repository");
         if (closeMain) yield* Ref.set(mainRef, Option.none());
         yield* SubscriptionRef.set(state.primaryBackendStartup, { _tag: "Ready" });
         yield* Deferred.await(remembered);

@@ -1,38 +1,32 @@
 {
-  "eb8939d7f18bd058": "O T3 Code não conseguiu iniciar",
+  "b538ea913be1b7a3": "O KaiCode não conseguiu iniciar",
   "eb7a98801da6a8d7": "Este T3 home não está disponível",
   "0d4569fb5cff90e0": "Verificando se há uma versão mais recente…",
   "be924a534cb8ecc5": ["A versão ", ["version"], " está disponível. Ela pode conter uma correção."],
   "72dea87608e4858d": ["Atualizar para ", ["version"]],
-  "f5d6ce2d99bfd656": [
+  "09a350dddd3e586f": [
     "Baixando ",
     ["version"],
-    ". O T3 Code reinicia quando o download terminar."
+    ". O KaiCode reinicia quando o download terminar."
   ],
-  "0bd4046617777107": [
+  "dd1f691a35c9fd37": [
     "Baixando ",
     ["version"],
     " (",
     ["percent"],
-    "%). O T3 Code reinicia quando o download terminar."
+    "%). O KaiCode reinicia quando o download terminar."
   ],
-  "bf2b26aeee1552f1": [
-    "A versão ",
-    ["version"],
-    " iniciou corretamente neste computador. Baixe e instale-a para voltar."
-  ],
-  "518893f91e445430": ["Baixar ", ["version"]],
-  "60372d4553a730fd": "Obtenha outra versão na página de versões.",
-  "c53bda742e62e95f": "Abrir versões",
-  "d9798df2bfdb7606": "A política gerenciada da sua organização impediu o T3 Code de iniciar. Envie os detalhes abaixo para o administrador de TI.",
-  "c92718b6fe31d19d": "O T3 Code não pôde iniciar",
+  "a34419999426affa": ["A versão ", ["version"], " iniciou corretamente neste computador."],
+  "ce6b4b8abbb8c6f8": "Abrir o repositório do KaiCode",
+  "a53e16b15173270e": "A política gerenciada da sua organização impediu o KaiCode de iniciar. Envie os detalhes abaixo para o administrador de TI.",
+  "ec5c7380c0ea86fd": "O KaiCode não pôde iniciar",
   "2a1bb6d6e945a5e9": "Copiar detalhes",
   "36376190a4b2e0fa": "Sair",
   "8ac85f6f6b935f15": "O servidor não gerou saída.",
-  "c7854618856ecd2f": [
+  "7651f71858a97e04": [
     "Versão ",
     ["version"],
-    ". O T3 Code tenta novamente em segundo plano. Logs: ",
+    ". O KaiCode tenta novamente em segundo plano. Logs: ",
     ["logDir"]
   ],
   "4f12f349194f1c68": "O backend do WSL continua indisponível",

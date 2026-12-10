@@ -1,5 +1,5 @@
 {
-  "eb8939d7f18bd058": "T3 Code kunde inte starta",
+  "b538ea913be1b7a3": "KaiCode kunde inte starta",
   "eb7a98801da6a8d7": "Den här T3-hemkatalogen är inte tillgänglig",
   "0d4569fb5cff90e0": "Söker efter en nyare version…",
   "be924a534cb8ecc5": [
@@ -8,35 +8,29 @@
     " är tillgänglig. Den kan innehålla en korrigering."
   ],
   "72dea87608e4858d": ["Uppdatera till ", ["version"]],
-  "f5d6ce2d99bfd656": [
+  "09a350dddd3e586f": [
     "Laddar ner ",
     ["version"],
-    ". T3 Code startar om när nedladdningen är klar."
+    ". KaiCode startar om när nedladdningen är klar."
   ],
-  "0bd4046617777107": [
+  "dd1f691a35c9fd37": [
     "Laddar ner ",
     ["version"],
     " (",
     ["percent"],
-    " %). T3 Code startar om när nedladdningen är klar."
+    " %). KaiCode startar om när nedladdningen är klar."
   ],
-  "bf2b26aeee1552f1": [
-    "Version ",
-    ["version"],
-    " startade korrekt på den här datorn. Ladda ner och installera den för att gå tillbaka."
-  ],
-  "518893f91e445430": ["Ladda ner ", ["version"]],
-  "60372d4553a730fd": "Hämta en annan version från versionssidan.",
-  "c53bda742e62e95f": "Öppna versioner",
-  "d9798df2bfdb7606": "Din organisations hanterade policy hindrade T3 Code från att starta. Skicka informationen nedan till din IT-administratör.",
-  "c92718b6fe31d19d": "T3 Code kunde inte starta",
+  "a34419999426affa": ["Version ", ["version"], " startade korrekt på den här datorn."],
+  "ce6b4b8abbb8c6f8": "Öppna KaiCodes kodförråd",
+  "a53e16b15173270e": "Din organisations hanterade policy hindrade KaiCode från att starta. Skicka informationen nedan till din IT-administratör.",
+  "ec5c7380c0ea86fd": "KaiCode kunde inte starta",
   "2a1bb6d6e945a5e9": "Kopiera detaljer",
   "36376190a4b2e0fa": "Avsluta",
   "8ac85f6f6b935f15": "Servern skrev ingen utdata.",
-  "c7854618856ecd2f": [
+  "7651f71858a97e04": [
     "Version ",
     ["version"],
-    ". T3 Code försöker igen i bakgrunden. Loggar: ",
+    ". KaiCode försöker igen i bakgrunden. Loggar: ",
     ["logDir"]
   ],
   "4f12f349194f1c68": "WSL-backend är fortfarande inte tillgänglig",
