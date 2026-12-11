@@ -1,0 +1,95 @@
+name: KaiCode CLI
+
+on:
+  pull_request:
+    branches: [kaicode]
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    if: github.event.label.name == 'build:cli'
+    name: CLI on ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux
+            target: linux-x64
+          - runner: blacksmith-6vcpu-macos-26
+            platform: mac
+            target: darwin-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      CLI_PLATFORM: ${{ matrix.platform }}
+      CLI_TARGET: ${{ matrix.target }}
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends patchelf libatomic1
+
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --frozen-lockfile --filter @t3tools/monorepo --filter @t3tools/scripts... --filter t3... --filter @t3tools/web...
+
+      - name: Identify the candidate
+        shell: bash
+        run: |
+          test "$(node -p 'process.platform + "-" + process.arch')" = "$CLI_TARGET"
+          # Upstream tags releases before bumping the package manifest. The fork has its own tags.
+          git fetch --quiet --no-tags --filter=blob:none https://github.com/pingdotgg/t3code.git \
+            '+refs/tags/v*:refs/upstream-releases/v*'
+          version=$(
+            git for-each-ref --merged HEAD --sort=version:refname \
+              --format='%(refname:strip=2)' refs/upstream-releases/ |
+              sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' | tail -n 1
+          )
+          if [[ -z "$version" ]]; then
+            echo "::error::No stable T3 Code release tag is reachable from the candidate."
+            exit 1
+          fi
+          echo "APP_VERSION=$version-kaicode.g${GITHUB_SHA:0:12}" >> "$GITHUB_ENV"
+
+      - name: Build the web client and CLI executable
+        run: |
+          vp run --filter t3 build
+          node apps/server/scripts/cli.ts build-exe --verbose
+
+      - name: Package the CLI and its runtime files
+        shell: bash
+        run: |
+          cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml
+          monitor="$RUNNER_TEMP/cli-resource-monitor/$CLI_TARGET"
+          mkdir -p "$monitor"
+          cp native/resource-monitor/target/release/t3-resource-monitor "$monitor/"
+          node scripts/build-cli-archive.ts --platform "$CLI_PLATFORM" --arch "${CLI_TARGET##*-}" \
+            --version "$APP_VERSION" --resource-monitor-dir "$RUNNER_TEMP/cli-resource-monitor" \
+            --output-dir release-cli
+
+      - name: Start the CLI from the archive
+        run: node scripts/smoke-cli-archive.ts --archive release-cli/*.tar.gz --expect-version "$APP_VERSION"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: KaiCode-cli-${{ matrix.target }}
+          path: release-cli/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
