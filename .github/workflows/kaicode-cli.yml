@@ -19,7 +19,7 @@ jobs:
           - runner: ubuntu-24.04
             platform: linux
             target: linux-x64
-          - runner: macos-26
+          - runner: blacksmith-6vcpu-macos-26
             platform: mac
             target: darwin-arm64
     runs-on: ${{ matrix.runner }}
