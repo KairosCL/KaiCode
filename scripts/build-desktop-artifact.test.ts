@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Tests use Node's glob matcher to verify electron-builder exclusions.
+// oxlint-disable effecttsgo/node-builtin-import -- Tests use Node's glob matcher to verify electron-builder exclusions.
 import * as NodeCrypto from "node:crypto";
 import * as NodePath from "node:path";
 
@@ -411,6 +411,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         artifact: "KaiCode-${arch}.${ext}",
         icon: "apps/web/public/kaicode.png",
       });
+      assert.deepEqual(yield* linuxIdentity("0.0.37-kaicode.g0123456789ab"), stable);
       assert.deepEqual(nightly, {
         name: "KaiCode (Nightly)",
         artifact: "KaiCode-Nightly-${arch}.${ext}",
