@@ -48,5 +48,6 @@ count as product use.
   UUID per event, backs off on failure, and drops batches after bounded retries so a stuck batch
   cannot loop forever.
 - Product analytics requires an explicit `T3CODE_TELEMETRY_ENABLED=true`. A managed policy
-  that denies telemetry or `DO_NOT_TRACK=1` overrides that opt-in. Relay tracing is on by default outside CI.
+  that denies telemetry or `DO_NOT_TRACK=1` overrides that opt-in. The macOS desktop renderer and its bundled
+  server also require opt-in for relay tracing. Elsewhere relay tracing defaults to on outside CI.
   The dev runner sets `T3CODE_TELEMETRY_ENABLED=false` unless you supply a value.

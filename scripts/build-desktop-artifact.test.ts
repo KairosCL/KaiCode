@@ -320,7 +320,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         "mac",
         "dmg",
         "0.0.33-pr.8182.1",
-        false,
+        true,
         false,
         undefined,
         undefined,
@@ -329,7 +329,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         "mac",
         "dmg",
         "0.0.33",
-        false,
+        true,
         false,
         undefined,
         undefined,
@@ -339,7 +339,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         "mac",
         "dmg",
         "0.0.41-preview.20260912.1589",
-        false,
+        true,
         false,
         undefined,
         undefined,
@@ -390,6 +390,41 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         resetAdHocDarwinSignature: false,
       });
     }),
+  );
+
+  it.effect("packages the KaiCode DMG with its own identity and no automatic update feed", () =>
+    Effect.gen(function* () {
+      const version = "0.1.16-kaicode.g0123456789ab";
+      const config = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        version,
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+      assert.equal(config.productName, "KaiCode");
+      assert.equal(config.appId, "cl.kairos.kaicode");
+      assert.equal(config.artifactName, "KaiCode-${version}-${arch}.${ext}");
+      assert.equal(
+        resolveDesktopBuildIconAssets(version).macIconPng,
+        "apps/web/public/kaicode.png",
+      );
+      assert.isNull(config.publish);
+      const mac = config.mac as { target: string[]; extendInfo: Record<string, unknown> };
+      assert.deepEqual(mac.target, ["dmg"]);
+      assert.notInclude(JSON.stringify(mac.extendInfo), "T3 Code");
+      assert.equal((config.dmg as { title: string }).title, `KaiCode ${version} Installer`);
+    }).pipe(
+      Effect.provide(
+        ConfigProvider.layer(
+          ConfigProvider.fromEnv({
+            env: { GITHUB_REPOSITORY: "KairosCL/KaiCode" },
+          }),
+        ),
+      ),
+    ),
   );
 
   it.effect("names updatable AppImages without a version and apart per channel", () =>
@@ -908,7 +943,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     });
 
     assert.deepStrictEqual(configuration, {
-      appId: "com.t3tools.t3code",
+      appId: "cl.kairos.kaicode",
       teamId: "ABC1234567",
       rpDomains: ["example.clerk.accounts.dev"],
       provisioningProfilePath: "/tmp/t3code.provisionprofile",
@@ -931,7 +966,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       "clerk.example.com",
       "example.clerk.accounts.dev",
     ]);
-    assert.include(entitlements, "<string>ABC1234567.com.t3tools.t3code</string>");
+    assert.include(entitlements, "<string>ABC1234567.cl.kairos.kaicode</string>");
     assert.include(entitlements, "<string>webcredentials:clerk.example.com</string>");
     assert.include(entitlements, "<string>webcredentials:example.clerk.accounts.dev</string>");
     assert.include(entitlements, "<key>com.apple.security.cs.allow-jit</key>");

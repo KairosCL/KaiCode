@@ -3,11 +3,14 @@
 // messages render. Release jobs run it so a build whose backend or bundle cannot start fails
 // before it is published.
 import * as NodeChildProcess from "node:child_process";
+import * as NodeEvents from "node:events";
 import * as NodeFS from "node:fs";
+import * as NodeHttp from "node:http";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
+import type { DesktopBridge } from "@t3tools/contracts";
 import { chromium, type Browser } from "playwright-core";
 
 // A snapshot from an older build on purpose: the packaged server must migrate it forward, as it
@@ -23,6 +26,7 @@ const { values } = NodeUtil.parseArgs({
     // An unpackaged app directory for a plain Electron executable, as PR CI runs it.
     app: { type: "string" },
     "artifacts-dir": { type: "string" },
+    "kaicode-profile": { type: "string" },
   },
 });
 const executable = values.executable;
@@ -32,10 +36,17 @@ if (!executable)
   );
 const artifactsDir = NodePath.resolve(values["artifacts-dir"] ?? "desktop-launch-check");
 
+const profile = values["kaicode-profile"];
+if (profile !== undefined && profile !== "fresh" && profile !== "upgrade") {
+  throw new Error("Expected --kaicode-profile fresh or upgrade.");
+}
+
 const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-desktop-launch-"));
 const t3Home = NodePath.join(home, "t3");
 NodeFS.mkdirSync(NodePath.join(t3Home, "userdata"), { recursive: true });
-NodeFS.copyFileSync(FIXTURE_DB, NodePath.join(t3Home, "userdata/statev2.sqlite"));
+if (profile !== "fresh") {
+  NodeFS.copyFileSync(FIXTURE_DB, NodePath.join(t3Home, "userdata/statev2.sqlite"));
+}
 
 // Packaged builds turn off Electron's Node inspector fuse, so Playwright's `_electron.launch`
 // (which attaches through `--inspect`) never connects. Chromium's DevTools port still works.
@@ -43,7 +54,7 @@ const waitForDevToolsEndpoint = (child: NodeChildProcess.ChildProcess) =>
   new Promise<string>((resolve, reject) => {
     let output = "";
     const onData = (chunk: Buffer) => {
-      process.stderr.write(chunk);
+      if (!profile) process.stderr.write(chunk);
       output += chunk.toString();
       const match = /DevTools listening on (ws:\/\/\S+)/.exec(output);
       if (match?.[1]) {
@@ -73,27 +84,50 @@ const waitForDevToolsEndpoint = (child: NodeChildProcess.ChildProcess) =>
 let step = "launching the app";
 let child: NodeChildProcess.ChildProcess | undefined;
 let browser: Browser | undefined;
+let receiver: NodeHttp.Server | undefined;
+let requests = 0;
 try {
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    XDG_CONFIG_HOME: NodePath.join(home, ".config"),
+    XDG_DATA_HOME: NodePath.join(home, ".local/share"),
+    T3CODE_HOME: t3Home,
+  };
+  if (profile) {
+    // Observe startup through shutdown without the normal smoke test's opt-outs or CI defaults.
+    receiver = NodeHttp.createServer((request, response) => {
+      requests++;
+      request.resume();
+      response.writeHead(204).end();
+    });
+    receiver.listen(0, "127.0.0.1");
+    await NodeEvents.EventEmitter.once(receiver, "listening");
+    const address = receiver.address();
+    if (!address || typeof address === "string") throw new Error("Missing loopback address.");
+    delete env.CI;
+    delete env.GITHUB_ACTIONS;
+    delete env.DO_NOT_TRACK;
+    delete env.T3CODE_TELEMETRY_ENABLED;
+    delete env.T3CODE_DISABLE_AUTO_UPDATE;
+    env.T3CODE_TELEMETRY_HOST = `http://127.0.0.1:${address.port}`;
+    env.T3CODE_TELEMETRY_FLUSH_BATCH_SIZE = "1";
+  } else {
+    env.T3CODE_TELEMETRY_ENABLED = "false";
+    env.T3CODE_DISABLE_AUTO_UPDATE = "true";
+  }
   child = NodeChildProcess.spawn(
     executable,
     [
       ...(values.app ? [NodePath.resolve(values.app)] : []),
       // Linux CI runners do not allow the Chromium sandbox's user namespaces.
-      "--no-sandbox",
+      ...(profile ? [] : ["--no-sandbox"]),
       "--remote-debugging-port=0",
     ],
     {
-      stdio: ["ignore", "inherit", "pipe"],
+      stdio: ["ignore", profile ? "ignore" : "inherit", "pipe"],
       // HOME stays real: on macOS a fake HOME has no login keychain, and safeStorage blocks the
       // main process on a keychain dialog. macOS keeps its Electron profile in the runner's HOME.
-      env: {
-        ...process.env,
-        XDG_CONFIG_HOME: NodePath.join(home, ".config"),
-        XDG_DATA_HOME: NodePath.join(home, ".local/share"),
-        T3CODE_HOME: t3Home,
-        T3CODE_TELEMETRY_ENABLED: "false",
-        T3CODE_DISABLE_AUTO_UPDATE: "true",
-      },
+      env,
     },
   );
   const endpoint = await waitForDevToolsEndpoint(child);
@@ -106,12 +140,32 @@ try {
   const page =
     context.pages()[0] ?? (await context.waitForEvent("page", { timeout: STEP_TIMEOUT_MS }));
   try {
-    step = `finding "${THREAD_TITLE}" in the sidebar`;
-    const thread = page.locator("li[data-thread-item]", { hasText: THREAD_TITLE });
-    await thread.waitFor({ timeout: STEP_TIMEOUT_MS });
-    step = "opening the thread";
-    await thread.click();
-    await page.getByText(THREAD_MESSAGE).waitFor({ timeout: STEP_TIMEOUT_MS });
+    if (profile === "fresh") {
+      step = "opening the first-run welcome page";
+      await page.locator('[data-workspace-area="home"]').waitFor({ timeout: STEP_TIMEOUT_MS });
+    } else {
+      step = `finding "${THREAD_TITLE}" in the sidebar`;
+      const thread = page.locator("li[data-thread-item]", { hasText: THREAD_TITLE });
+      await thread.waitFor({ timeout: STEP_TIMEOUT_MS });
+      step = "opening the thread";
+      await thread.click();
+      await page.getByText(THREAD_MESSAGE).waitFor({ timeout: STEP_TIMEOUT_MS });
+    }
+    if (profile) {
+      step = "checking KaiCode identity and relay consent after shell discovery";
+      await page.waitForFunction(
+        () => {
+          const { desktopBridge } = globalThis as typeof globalThis & {
+            desktopBridge: DesktopBridge;
+          };
+          const relayEnabled = desktopBridge.getRelayTelemetryEnabled();
+          if (relayEnabled === true) throw new Error("Relay tracing enabled without consent.");
+          return relayEnabled === false && desktopBridge.getAppBranding()?.baseName === "KaiCode";
+        },
+        undefined,
+        { timeout: STEP_TIMEOUT_MS },
+      );
+    }
   } catch (error) {
     try {
       NodeFS.mkdirSync(artifactsDir, { recursive: true });
@@ -121,14 +175,13 @@ try {
     }
     throw error;
   }
-  console.log("Desktop launch check passed: the app opened and showed the seeded thread.");
 } catch (error) {
   console.error(`Desktop launch check failed while ${step}.`);
   console.error(error instanceof Error ? error.message : error);
   try {
     NodeFS.mkdirSync(artifactsDir, { recursive: true });
     const logs = NodePath.join(t3Home, "userdata/logs");
-    if (NodeFS.existsSync(logs)) {
+    if (!profile && NodeFS.existsSync(logs)) {
       NodeFS.cpSync(logs, NodePath.join(artifactsDir, "logs"), { recursive: true });
       const serverLog = NodePath.join(logs, "server-child.log");
       if (NodeFS.existsSync(serverLog)) {
@@ -149,5 +202,17 @@ try {
     await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
     child.kill("SIGKILL");
   }
+  if (receiver?.listening) await receiver[Symbol.asyncDispose]();
+  if (requests > 0) {
+    console.error(`Unexpected analytics requests without consent: ${requests}.`);
+    process.exitCode = 1;
+  }
   NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5 });
+}
+if (!process.exitCode) {
+  console.log(
+    profile
+      ? `KaiCode ${profile} launch passed with no product events.`
+      : "Desktop launch check passed: the app opened and showed the seeded thread.",
+  );
 }

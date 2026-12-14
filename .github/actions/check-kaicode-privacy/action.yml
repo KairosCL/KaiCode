@@ -1,0 +1,22 @@
+name: Check KaiCode privacy
+description: Verify desktop and server consent handling before distributing a build.
+runs:
+  using: composite
+  steps:
+    - name: Check product events, agent feedback and relay tracing
+      shell: bash
+      working-directory: apps/server
+      run: vp test run src/telemetry src/feedback src/cloud/relayTracing.test.ts src/resourceTelemetry/DesktopTelemetryReceiver.test.ts
+
+    - name: Check telemetry environment settings
+      shell: bash
+      working-directory: packages/shared
+      run: vp test run --config ../../vite.config.ts --dir . src/otelEnvironment.test.ts
+
+    - name: Check desktop identity, shell discovery and consent
+      shell: bash
+      working-directory: apps/desktop
+      run: >-
+        vp test run --config ../../vite.config.ts --dir .
+        src/app/DesktopAppIdentity.test.ts src/backend/DesktopBackendConfiguration.test.ts
+        src/shell/DesktopShellEnvironment.test.ts src/ipc/methods/window.test.ts
