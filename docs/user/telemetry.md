@@ -1,6 +1,6 @@
 # Product usage data and diagnostics
 
-KaiCode keeps product usage events off by default. When you use T3 Connect, [relay connection diagnostics](#relay-connection-diagnostics) are on by default outside CI. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
+KaiCode keeps product usage events off by default. The macOS desktop app also requires explicit opt-in for [T3 Connect relay diagnostics](#relay-connection-diagnostics), including on first launch. Other desktop builds and standalone servers enable relay diagnostics by default outside CI. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
 
 ## Product usage events
 

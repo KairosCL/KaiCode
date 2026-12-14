@@ -44,23 +44,9 @@ jobs:
         working-directory: apps/desktop
         run: vp test run --config ../../vite.config.ts --dir . src/app/DesktopPreReadyPlatform.test.ts
 
-      - name: Check stable and nightly AppImage identities
+      - name: Check desktop packaging, identities and Electron fuses
         if: runner.os == 'Linux'
         working-directory: scripts
-        run: |
-          report="$RUNNER_TEMP/kaicode-appimage-tests.json"
-          vp test run --config ../vite.config.ts --dir . build-desktop-artifact.test.ts \
-            -t 'names updatable AppImages' --reporter=default --reporter=json --outputFile.json="$report"
-          jq -e '.numPassedTests > 0' "$report"
+        run: vp test run --config ../vite.config.ts --dir . build-desktop-artifact.test.ts
 
-      - name: Check product events, agent feedback and relay tracing
-        working-directory: apps/server
-        run: vp test run src/telemetry src/feedback src/cloud/relayTracing.test.ts
-
-      - name: Check telemetry environment settings
-        working-directory: packages/shared
-        run: vp test run --config ../../vite.config.ts --dir . src/otelEnvironment.test.ts
-
-      - name: Check desktop shell discovery
-        working-directory: apps/desktop
-        run: vp test run --config ../../vite.config.ts --dir . src/shell/DesktopShellEnvironment.test.ts
+      - uses: ./.github/actions/check-kaicode-privacy

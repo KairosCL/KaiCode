@@ -80,6 +80,9 @@ const flag = (
 const T3CODE_TRUE = ["true", "yes", "on", "1", "y"];
 const T3CODE_FALSE = ["false", "no", "off", "0", "n"];
 
+export const isTelemetryOptIn = (value: string | null | undefined) =>
+  T3CODE_TRUE.includes(value?.trim().toLowerCase() ?? "");
+
 export const isTelemetryOptOut = (value: string | null | undefined) =>
   T3CODE_FALSE.includes(value?.trim().toLowerCase() ?? "");
 
