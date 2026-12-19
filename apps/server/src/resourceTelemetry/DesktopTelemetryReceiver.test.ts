@@ -145,9 +145,7 @@ describe("DesktopTelemetryReceiver", () => {
           PATH: applied ? "/fresh/bin" : "/old/bin",
           ...(applied ? {} : { JAVA_HOME: "/old/java" }),
           UNRELATED: "keep",
-          ...(pending
-            ? { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" }
-            : { T3CODE_TELEMETRY_ENABLED: "false" }),
+          ...(pending ? { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" } : {}),
         });
       }).pipe(Effect.provide(NodeServices.layer)),
   );

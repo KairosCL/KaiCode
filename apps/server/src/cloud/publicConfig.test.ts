@@ -2,7 +2,7 @@ import { assert, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 
-import { makeCloudCliOAuthConfig } from "./publicConfig.ts";
+import { makeCloudCliOAuthConfig, resolveRelayClientTracingConfig } from "./publicConfig.ts";
 
 const provideEnv = (env: Readonly<Record<string, string>>) =>
   Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env })));
@@ -24,3 +24,22 @@ it.effect("derives direct Clerk OAuth endpoints from statically injected public 
     });
   }),
 );
+
+it("builds the relay tracer only after an opt-in or while the desktop reads the login shell", () => {
+  const tracing = {
+    tracesUrl: "https://traces.example.test/v1/traces",
+    tracesDataset: "relay",
+    tracesToken: "token",
+  };
+  assert.isNull(resolveRelayClientTracingConfig({}, tracing));
+  assert.isNull(resolveRelayClientTracingConfig({ T3CODE_TELEMETRY_ENABLED: "false" }, tracing));
+  assert.deepEqual(
+    resolveRelayClientTracingConfig({ T3CODE_TELEMETRY_ENABLED: "true" }, tracing),
+    tracing,
+  );
+  // A login-shell opt-in arrives after startup; relayTracing.allowedFor holds spans until then.
+  assert.deepEqual(
+    resolveRelayClientTracingConfig({ T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" }, tracing),
+    tracing,
+  );
+});

@@ -74,7 +74,8 @@ export function resolveRelayClientTracingConfig(
   env: Readonly<Record<string, string | undefined>> = process.env,
   fallback = buildTimeRelayClientTracing,
 ) {
-  if (!isRelayTracingEnabled(env)) {
+  // A desktop backend learns a login-shell opt-in after startup; `allowedFor` gates each span.
+  if (!isRelayTracingEnabled(env) && env.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING !== "1") {
     return null;
   }
 

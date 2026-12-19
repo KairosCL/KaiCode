@@ -47,7 +47,6 @@ count as product use.
 - Delivery ([`AnalyticsService.ts`](../../apps/server/src/telemetry/AnalyticsService.ts)) attaches a
   UUID per event, backs off on failure, and drops batches after bounded retries so a stuck batch
   cannot loop forever.
-- Product analytics requires an explicit `T3CODE_TELEMETRY_ENABLED=true`. A managed policy
-  that denies telemetry or `DO_NOT_TRACK=1` overrides that opt-in. The macOS desktop renderer and its bundled
-  server also require opt-in for relay tracing. Elsewhere relay tracing defaults to on outside CI.
+- Product analytics and relay tracing both require an explicit `T3CODE_TELEMETRY_ENABLED=true`.
+  A managed policy that denies telemetry or `DO_NOT_TRACK=1` overrides that opt-in.
   The dev runner sets `T3CODE_TELEMETRY_ENABLED=false` unless you supply a value.

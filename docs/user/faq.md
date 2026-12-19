@@ -65,7 +65,7 @@ No. T3 Code focuses on frontier coding agents.
 
 No. Code and prompts go directly from your machine to your chosen provider. With T3 Connect, traffic travels over a Cloudflare tunnel (`cloudflared` on your machine); T3's relay coordinates the link without proxying your HTTP/WebSocket sessions.
 
-KaiCode sends product usage events only if you opt in with `T3CODE_TELEMETRY_ENABLED=true`. These events include the provider, model, and token totals. See [Product usage data](./telemetry.md).
+KaiCode sends product usage events and T3 Connect relay diagnostics only if you opt in with `T3CODE_TELEMETRY_ENABLED=true`. Usage events include the provider, model, and token totals. See [Product usage data](./telemetry.md).
 
 ## Worktrees are eating my disk. How do I clean them up?
 
