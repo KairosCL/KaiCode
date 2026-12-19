@@ -13202,6 +13202,7 @@
   "b56e9401514cd4dd": "Não foi possível concluir a configuração",
   "33d42c9d59f5feb3": "Não foi possível salvar suas configurações. Tente novamente.",
   "271368293f28803c": "Boas-vindas",
+  "2d00ccadc1254577": ["Boas-vindas ao ", ["app"]],
   "6736fa884520a914": "Projetos · depois que seu primeiro agente estiver pronto",
   "20ef7845b99603bb": "Importando…",
   "e15b25bd53fb80a4": [
@@ -13230,6 +13231,7 @@
   "43849f5989514f7f": "Configure seus agentes.",
   "5305bbc5e369b63b": ["Configure seus agentes em ", ["computer"], "."],
   "379879dcccc4b8de": "Instale, entre, cole um código.",
+  "7177e38d4585682b": [["app"], " só envia dados de uso se você ativar essa opção."],
   "1c91c20dd24869e1": ["Não foi possível ativar ", ["agent"]],
   "3389f948f6b748a9": [["action"], ": ", ["agent"]],
   "1f0fe4c400e5f57d": ["Ativar: ", ["agent"]],
@@ -13241,6 +13243,13 @@
   "179565d65b7426ab": "Adicionar mais agentes",
   "df94c015517e1027": "Configurar um agente",
   "1f8486f9b5a75976": "Não foi possível salvar o acesso ao uso",
+  "8f1b5877f64b1f9a": [
+    "O ",
+    ["app"],
+    " pode ler seu histórico de sessões do ",
+    ["agents"],
+    " para encontrar as pastas em que você trabalhou e seus remotos git."
+  ],
   "76b95046237ec3d3": ["Não foi possível verificar os projetos. ", ["error"]],
   "9af3044441db5f02": [
     [
@@ -13326,27 +13335,8 @@
   ],
   "e91952ce5869d80c": "agora",
   "216ab7514aea1d61": "Começar sem agente",
+  "cd825b3a2c3ddec6": "Guia de telemetria",
   "3ea437f214bc0c1d": "Voltar",
-  "b089e0792d542bed": [
-    "O T3 Code coleta dados de uso do produto pseudonimizados para melhorar o app. Para recusar, consulte a",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidade"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Consulte a",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidade"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Ativar",
   "867aad9fa51d58df": "Configurar todos",
   "d45aa3e45e1f98e3": [
@@ -13360,14 +13350,6 @@
   "41c978af6006ea19": "Mais agentes no ACP Registry",
   "2e2db5059c528f47": "Navegar",
   "53d6f3510e1d2505": "Traga seus projetos",
-  "01c6bbc1f4d6794d": [
-    "O T3 Code pode ler seu histórico de sessões do ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " para encontrar as pastas em que você trabalhou e seus remotos git."
-  ],
   "f38cfff76578bff1": "Encontrar meus projetos",
   "1c90379ba4454864": "Mostrar também minhas estatísticas de uso desses agentes, o que pode ler o login deles para verificar limites",
   "2b05cda909713662": [
@@ -19333,6 +19315,7 @@
   "a468efeb1dea3419": "Inspecione processos, uso de recursos e logs neste ambiente.",
   "87cd79254ab0a7e9": "Inspecione processos, uso de recursos e logs em um ambiente por vez.",
   "191fbce0f977ee6b": "App",
+  "4ba46c0e74b171c5": "KaiCode é um fork não oficial do T3 Code mantido pela Kairós Digital. O projeto não é afiliado à T3 Tools, Inc. nem tem seu endosso.",
   "479399190a553894": "Organização",
   "515276a96c03e6f4": [
     "Este ambiente é gerenciado por ",
@@ -19986,7 +19969,6 @@
   "2cc1ee6977e4b43a": "Aprove o app no GitHub para concluir o login.",
   "7979a498bb621ce5": "Um limite de requisições da API do GitHub bem maior que o de um token pessoal ou do gh login.",
   "f3884f4e29e50718": "Entrar com o GitHub",
-  "edf393ff951b533a": "Boas-vindas ao T3 Code",
   "f932a5c20cca3fa7": "Entre abaixo para ter a melhor experiência",
   "4ce0ed431793c08c": "Entrar com o Google",
   "ac1c9d60f51adb0b": "Entrar com e-mail",
@@ -21502,7 +21484,6 @@
   "5d79960ab601b701": "Escolher atalho",
   "2fbd421139ce3c29": "Voltar",
   "c4828c33d09ed09c": "Avançar",
-  "18600b36873c0a35": "Início do T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

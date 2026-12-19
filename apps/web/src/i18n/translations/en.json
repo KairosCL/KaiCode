@@ -12952,6 +12952,7 @@
   "b56e9401514cd4dd": "Could not finish setup",
   "33d42c9d59f5feb3": "Your settings could not be saved. Try again.",
   "271368293f28803c": "Welcome",
+  "2d00ccadc1254577": ["Welcome to ", ["app"]],
   "6736fa884520a914": "Projects · after your first agent is ready",
   "20ef7845b99603bb": "Importing…",
   "e15b25bd53fb80a4": [
@@ -12980,6 +12981,7 @@
   "43849f5989514f7f": "Set up your agents.",
   "5305bbc5e369b63b": ["Set up your agents on ", ["computer"], "."],
   "379879dcccc4b8de": "Install, sign in, paste a code.",
+  "7177e38d4585682b": [["app"], " only sends product usage data if you opt in."],
   "1c91c20dd24869e1": ["Could not turn on ", ["agent"]],
   "3389f948f6b748a9": [["action"], ": ", ["agent"]],
   "1f0fe4c400e5f57d": ["Turn on: ", ["agent"]],
@@ -12991,6 +12993,12 @@
   "179565d65b7426ab": "Add more agents",
   "df94c015517e1027": "Set up an agent",
   "1f8486f9b5a75976": "Could not save usage access",
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " can read your ",
+    ["agents"],
+    " session history to find the folders you worked in, and their git remotes."
+  ],
   "76b95046237ec3d3": ["Could not check projects. ", ["error"]],
   "9af3044441db5f02": [
     [
@@ -13076,27 +13084,8 @@
   ],
   "e91952ce5869d80c": "now",
   "216ab7514aea1d61": "Start without an agent",
+  "cd825b3a2c3ddec6": "Telemetry guide",
   "3ea437f214bc0c1d": "Back",
-  "b089e0792d542bed": [
-    "T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "See the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Turn on",
   "867aad9fa51d58df": "Set up all",
   "d45aa3e45e1f98e3": [
@@ -13110,14 +13099,6 @@
   "41c978af6006ea19": "More agents in the ACP Registry",
   "2e2db5059c528f47": "Browse",
   "53d6f3510e1d2505": "Bring in your projects",
-  "01c6bbc1f4d6794d": [
-    "T3 Code can read your ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " session history to find the folders you worked in, and their git remotes."
-  ],
   "f38cfff76578bff1": "Find my projects",
   "1c90379ba4454864": "Also show my usage stats from these agents, which can read their sign-in to check limits",
   "2b05cda909713662": [
@@ -19079,6 +19060,7 @@
   "a468efeb1dea3419": "Inspect processes, resource use, and logs on this environment.",
   "87cd79254ab0a7e9": "Inspect processes, resource use, and logs on one environment at a time.",
   "191fbce0f977ee6b": "App",
+  "4ba46c0e74b171c5": "KaiCode is an unofficial fork of T3 Code maintained by Kairós Digital. It is not affiliated with or endorsed by T3 Tools, Inc.",
   "479399190a553894": "Organization",
   "515276a96c03e6f4": [
     "This environment is managed by ",
@@ -19732,7 +19714,6 @@
   "2cc1ee6977e4b43a": "Approve the app on GitHub to finish signing in.",
   "7979a498bb621ce5": "A far higher GitHub API rate limit than a personal token or gh login.",
   "f3884f4e29e50718": "Sign in with GitHub",
-  "edf393ff951b533a": "Welcome to T3 Code",
   "f932a5c20cca3fa7": "Sign in below for the best experience",
   "4ce0ed431793c08c": "Sign in with Google",
   "ac1c9d60f51adb0b": "Sign in with email",
@@ -21210,7 +21191,6 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

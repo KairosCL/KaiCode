@@ -13240,6 +13240,7 @@
   "b56e9401514cd4dd": "Impossible de terminer la configuration",
   "33d42c9d59f5feb3": "Impossible d’enregistrer vos paramètres. Réessayez.",
   "271368293f28803c": "Bienvenue",
+  "2d00ccadc1254577": ["Bienvenue dans ", ["app"]],
   "6736fa884520a914": "Projets · après votre premier agent prêt",
   "20ef7845b99603bb": "Import…",
   "e15b25bd53fb80a4": [
@@ -13268,6 +13269,10 @@
   "43849f5989514f7f": "Configurez vos agents.",
   "5305bbc5e369b63b": ["Configurez vos agents sur ", ["computer"], "."],
   "379879dcccc4b8de": "Installez, connectez-vous, collez un code.",
+  "7177e38d4585682b": [
+    ["app"],
+    " n’envoie des données d’utilisation que si vous activez cette option."
+  ],
   "1c91c20dd24869e1": ["Impossible d’activer ", ["agent"]],
   "3389f948f6b748a9": [["action"], " : ", ["agent"]],
   "1f0fe4c400e5f57d": ["Activer : ", ["agent"]],
@@ -13279,6 +13284,12 @@
   "179565d65b7426ab": "Ajouter d’autres agents",
   "df94c015517e1027": "Configurer un agent",
   "1f8486f9b5a75976": "Impossible d'enregistrer l'accès à l'utilisation",
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " peut lire votre historique de sessions ",
+    ["agents"],
+    " pour trouver les dossiers dans lesquels vous avez travaillé et leurs remotes git."
+  ],
   "76b95046237ec3d3": ["Impossible de vérifier les projets. ", ["error"]],
   "9af3044441db5f02": [
     [
@@ -13364,27 +13375,8 @@
   ],
   "e91952ce5869d80c": "maintenant",
   "216ab7514aea1d61": "Commencer sans agent",
+  "cd825b3a2c3ddec6": "Guide de télémétrie",
   "3ea437f214bc0c1d": "Retour",
-  "b089e0792d542bed": [
-    "T3 Code collecte des données d’utilisation du produit pseudonymisées pour améliorer l’app. Pour vous désinscrire, consultez la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politique de confidentialité"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "Consultez la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "politique de confidentialité"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Activer",
   "867aad9fa51d58df": "Tout configurer",
   "d45aa3e45e1f98e3": [
@@ -13398,14 +13390,6 @@
   "41c978af6006ea19": "Plus d’agents dans l’ACP Registry",
   "2e2db5059c528f47": "Parcourir",
   "53d6f3510e1d2505": "Importez vos projets",
-  "01c6bbc1f4d6794d": [
-    "T3 Code peut lire votre historique de sessions ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " pour trouver les dossiers dans lesquels vous avez travaillé et leurs remotes git."
-  ],
   "f38cfff76578bff1": "Trouver mes projets",
   "1c90379ba4454864": "Afficher aussi mes statistiques d’utilisation de ces agents, ce qui peut lire leur connexion pour vérifier les limites",
   "2b05cda909713662": [
@@ -19403,6 +19387,7 @@
   "a468efeb1dea3419": "Inspectez les processus, l’utilisation des ressources et les journaux de cet environnement.",
   "87cd79254ab0a7e9": "Inspectez les processus, l’utilisation des ressources et les journaux d’un environnement à la fois.",
   "191fbce0f977ee6b": "App",
+  "4ba46c0e74b171c5": "KaiCode est un fork non officiel de T3 Code maintenu par Kairós Digital. Il n’est ni affilié à T3 Tools, Inc. ni approuvé par cette entreprise.",
   "479399190a553894": "Organisation",
   "515276a96c03e6f4": [
     "Cet environnement est géré par ",
@@ -20056,7 +20041,6 @@
   "2cc1ee6977e4b43a": "Approuvez l’app sur GitHub pour terminer la connexion.",
   "7979a498bb621ce5": "Une limite de débit de l’API GitHub bien plus élevée qu’avec un jeton personnel ou gh login.",
   "f3884f4e29e50718": "Se connecter avec GitHub",
-  "edf393ff951b533a": "Bienvenue dans T3 Code",
   "f932a5c20cca3fa7": "Connectez-vous ci-dessous pour une expérience optimale",
   "4ce0ed431793c08c": "Se connecter avec Google",
   "ac1c9d60f51adb0b": "Se connecter par e-mail",
@@ -21594,7 +21578,6 @@
   "5d79960ab601b701": "Choisir un raccourci",
   "2fbd421139ce3c29": "Revenir en arrière",
   "c4828c33d09ed09c": "Avancer",
-  "18600b36873c0a35": "Accueil T3 Code",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

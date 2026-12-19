@@ -13103,6 +13103,7 @@
   "b56e9401514cd4dd": "Kunde inte slutföra konfigurationen",
   "33d42c9d59f5feb3": "Dina inställningar kunde inte sparas. Försök igen.",
   "271368293f28803c": "Välkommen",
+  "2d00ccadc1254577": ["Välkommen till ", ["app"]],
   "6736fa884520a914": "Projekt · när din första agent är redo",
   "20ef7845b99603bb": "Importerar…",
   "e15b25bd53fb80a4": [
@@ -13131,6 +13132,7 @@
   "43849f5989514f7f": "Konfigurera dina agenter.",
   "5305bbc5e369b63b": ["Konfigurera dina agenter på ", ["computer"], "."],
   "379879dcccc4b8de": "Installera, logga in, klistra in en kod.",
+  "7177e38d4585682b": [["app"], " skickar bara användningsdata om du själv väljer det."],
   "1c91c20dd24869e1": ["Kunde inte aktivera ", ["agent"]],
   "3389f948f6b748a9": [["action"], ": ", ["agent"]],
   "1f0fe4c400e5f57d": ["Aktivera: ", ["agent"]],
@@ -13142,6 +13144,12 @@
   "179565d65b7426ab": "Lägg till fler agenter",
   "df94c015517e1027": "Konfigurera en agent",
   "1f8486f9b5a75976": "Det gick inte att spara användningsåtkomsten",
+  "8f1b5877f64b1f9a": [
+    ["app"],
+    " kan läsa din sessionshistorik från ",
+    ["agents"],
+    " för att hitta mapparna du arbetat i och deras git-remotes."
+  ],
   "76b95046237ec3d3": ["Kunde inte kontrollera projekt. ", ["error"]],
   "9af3044441db5f02": [
     [
@@ -13227,27 +13235,8 @@
   ],
   "e91952ce5869d80c": "nu",
   "216ab7514aea1d61": "Starta utan agent",
+  "cd825b3a2c3ddec6": "Guide till telemetri",
   "3ea437f214bc0c1d": "Tillbaka",
-  "b089e0792d542bed": [
-    "T3 Code samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    " för att välja bort det."
-  ],
-  "b33f35083757b42c": [
-    "Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Aktivera",
   "867aad9fa51d58df": "Konfigurera alla",
   "d45aa3e45e1f98e3": [
@@ -13261,14 +13250,6 @@
   "41c978af6006ea19": "Fler agenter i ACP Registry",
   "2e2db5059c528f47": "Bläddra",
   "53d6f3510e1d2505": "Ta med dina projekt",
-  "01c6bbc1f4d6794d": [
-    "T3 Code kan läsa din sessionshistorik från ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " för att hitta mapparna du arbetat i och deras git-remotes."
-  ],
   "f38cfff76578bff1": "Hitta mina projekt",
   "1c90379ba4454864": "Visa även min användningsstatistik från dessa agenter, vilket kan läsa deras inloggning för att kontrollera gränser",
   "2b05cda909713662": [
@@ -19193,6 +19174,7 @@
   "a468efeb1dea3419": "Granska processer, resursanvändning och loggar i den här miljön.",
   "87cd79254ab0a7e9": "Granska processer, resursanvändning och loggar i en miljö i taget.",
   "191fbce0f977ee6b": "App",
+  "4ba46c0e74b171c5": "KaiCode är en inofficiell fork av T3 Code som underhålls av Kairós Digital. Projektet är fristående från T3 Tools, Inc. och har inte företagets godkännande.",
   "479399190a553894": "Organisation",
   "515276a96c03e6f4": [
     "Miljön hanteras av ",
@@ -19846,7 +19828,6 @@
   "2cc1ee6977e4b43a": "Godkänn appen på GitHub för att slutföra inloggningen.",
   "7979a498bb621ce5": "En mycket högre gräns för GitHub API än en personlig token eller gh login.",
   "f3884f4e29e50718": "Logga in med GitHub",
-  "edf393ff951b533a": "Välkommen till T3 Code",
   "f932a5c20cca3fa7": "Logga in nedan för bästa upplevelse",
   "4ce0ed431793c08c": "Logga in med Google",
   "ac1c9d60f51adb0b": "Logga in med e-post",
@@ -21366,7 +21347,6 @@
   "5d79960ab601b701": "Välj kortkommando",
   "2fbd421139ce3c29": "Gå tillbaka",
   "c4828c33d09ed09c": "Gå framåt",
-  "18600b36873c0a35": "T3 Code start",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

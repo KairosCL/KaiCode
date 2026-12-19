@@ -16,21 +16,27 @@ on:
   pull_request:
     # Run even when a rebase or base change removes every native input from the
     # diff, so the label can be cleared without installing Expo dependencies.
-    types: [opened, synchronize, reopened, edited]
+    types: [opened, synchronize, reopened, edited, labeled]
 
 permissions:
   contents: read
 
 concurrency:
-  # A title or body edit gets its own group, so it cannot cancel the PR's real
-  # run and leave a cancelled check on the head commit.
-  group: mobile-fingerprint-check-${{ github.event.action == 'edited' && !github.event.changes.base && format('edit-{0}', github.run_id) || github.event.pull_request.number }}
+  # Unrelated edits and labels must not cancel a running comparison.
+  group: mobile-fingerprint-check-${{ ((github.event.action == 'edited' && !github.event.changes.base) || (github.event.action == 'labeled' && github.event.label.name != 'ci:mobile-fingerprint')) && github.run_id || github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   detect:
     name: Detect native fingerprint inputs
-    if: github.event.action != 'edited' || github.event.changes.base
+    # Refresh when the base changes, while opted in, or while a positive result is visible.
+    if: >-
+      (github.event.action != 'edited' || github.event.changes.base) &&
+      (github.event.action != 'labeled' ||
+        (github.base_ref == 'kaicode' && github.event.label.name == 'ci:mobile-fingerprint')) &&
+      (github.base_ref != 'kaicode' || github.event.changes.base ||
+        contains(github.event.pull_request.labels.*.name, 'ci:mobile-fingerprint') ||
+        contains(github.event.pull_request.labels.*.name, '📱 Native Change'))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -88,7 +94,7 @@ jobs:
     name: Native fingerprint diff
     needs: detect
     if: needs.detect.outputs.relevant == 'true'
-    runs-on: blacksmith-8vcpu-ubuntu-2404
+    runs-on: ${{ github.base_ref == 'kaicode' && 'ubuntu-24.04' || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 15
     permissions:
       contents: read

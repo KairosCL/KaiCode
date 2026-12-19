@@ -11,6 +11,7 @@ import * as Logger from "effect/Logger";
 import * as Path from "effect/Path";
 import { describe, expect } from "vite-plus/test";
 
+import { allowedFor } from "../cloud/relayTracing.ts";
 import { makeApplyDesktopShellEnvironmentSnapshot } from "./DesktopTelemetryReceiver.ts";
 
 describe("DesktopTelemetryReceiver", () => {
@@ -93,6 +94,30 @@ describe("DesktopTelemetryReceiver", () => {
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 
+  it.effect("keeps macOS relay diagnostics off until a current shell opts in", () =>
+    Effect.gen(function* () {
+      const env: NodeJS.ProcessEnv = { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" };
+      const apply = makeApplyDesktopShellEnvironmentSnapshot(env, "darwin");
+      const discover = (value: string | null) =>
+        apply({
+          version: 1,
+          type: "shellEnvironment",
+          platform: "darwin",
+          discovered: true,
+          environment: { T3CODE_TELEMETRY_ENABLED: value },
+        });
+      expect(allowedFor(env, undefined)).toBe(false);
+      yield* discover(null);
+      expect(allowedFor(env, undefined)).toBe(false);
+      yield* discover("invalid");
+      expect(allowedFor(env, undefined)).toBe(false);
+      yield* discover("true");
+      expect(allowedFor(env, undefined)).toBe(true);
+      env.DO_NOT_TRACK = "1";
+      expect(allowedFor(env, undefined)).toBe(false);
+    }).pipe(Effect.provide(NodeServices.layer)),
+  );
+
   it.effect.each([
     { platform: "darwin", discovered: true, applied: true, pending: false },
     { platform: "darwin", discovered: false, applied: true, pending: true },
@@ -120,7 +145,9 @@ describe("DesktopTelemetryReceiver", () => {
           PATH: applied ? "/fresh/bin" : "/old/bin",
           ...(applied ? {} : { JAVA_HOME: "/old/java" }),
           UNRELATED: "keep",
-          ...(pending ? { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" } : {}),
+          ...(pending
+            ? { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" }
+            : { T3CODE_TELEMETRY_ENABLED: "false" }),
         });
       }).pipe(Effect.provide(NodeServices.layer)),
   );

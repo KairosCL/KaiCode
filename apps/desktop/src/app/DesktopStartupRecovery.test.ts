@@ -34,7 +34,7 @@ it("does not offer a downgrade after a startup failure", () => {
       updateState({ status: "downloaded", downloadedVersion: "0.1.2" }),
       "generic",
     ),
-  ).toEqual({ _tag: "Releases" });
+  ).toEqual({ _tag: "Project" });
 });
 
 it.effect.each([false, true])("shows a refusal after a crash (started: %s)", (started) =>
@@ -109,6 +109,8 @@ it.effect.each([false, true])("shows a refusal after a crash (started: %s)", (st
       });
       const html = yield* Queue.take(loaded);
       expect(html).toContain("Conflicting migration");
+      expect(html).toContain("<title>KaiCode could not start</title>");
+      expect(html).toContain("Open the KaiCode repository");
       expect(html).not.toContain("tries again");
       yield* SubscriptionRef.set(state.primaryBackendStartup, { _tag: "Ready" });
       yield* Deferred.await(closed);

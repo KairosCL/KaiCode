@@ -16,6 +16,7 @@ import {
 } from "@t3tools/contracts";
 import { resolveServerBackgroundActivitySettings } from "@t3tools/shared/backgroundActivitySettings";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { isTelemetryOptIn } from "@t3tools/shared/otelEnvironment";
 import { applyShellEnvironment } from "@t3tools/shared/shell";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -246,6 +247,14 @@ export function makeApplyDesktopShellEnvironmentSnapshot(
       });
     }
     applyShellEnvironment(environment, message.environment, platform);
+    // The relay defaults to on outside CI. Resolve macOS consent before releasing the startup gate.
+    if (
+      platform === "darwin" &&
+      message.discovered &&
+      !isTelemetryOptIn(environment.T3CODE_TELEMETRY_ENABLED)
+    ) {
+      environment.T3CODE_TELEMETRY_ENABLED = "false";
+    }
     if (message.environment.NODE_EXTRA_CA_CERTS !== undefined) {
       yield* Effect.gen(function* () {
         const certificates = baseCertificates;

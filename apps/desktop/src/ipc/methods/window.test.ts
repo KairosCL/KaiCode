@@ -273,6 +273,7 @@ describe("installRelayTelemetryEnabled", () => {
     env: NodeJS.ProcessEnv,
     policy?: Parameters<typeof DesktopManagedPolicy.layerTest>[0],
     loginShellEnv: NodeJS.ProcessEnv = {},
+    platform: NodeJS.Platform = "linux",
   ) =>
     Effect.gen(function* () {
       const listeners = new Map<string, DesktopIpc.DesktopIpcSyncListener>();
@@ -289,6 +290,7 @@ describe("installRelayTelemetryEnabled", () => {
         return event.returnValue;
       };
       yield* installRelayTelemetryEnabled().pipe(
+        Effect.provideService(HostProcess.Platform, platform),
         Effect.provideService(HostProcess.Environment, env),
         Effect.provideService(DesktopShellEnvironment.DesktopShellEnvironment, {
           installIntoProcess: Effect.succeed(true),
@@ -307,6 +309,31 @@ describe("installRelayTelemetryEnabled", () => {
       discoveryFinished = true;
       return { beforeDiscovery, afterDiscovery: ask() };
     }).pipe(Effect.scoped);
+
+  it.effect("requires current consent for relay diagnostics in the macOS renderer", () =>
+    Effect.gen(function* () {
+      for (const [value, allowed] of [
+        [undefined, false],
+        ["bad", false],
+        ["true", true],
+      ] as const) {
+        const result = yield* relayTelemetryEnabled(
+          {},
+          undefined,
+          { T3CODE_TELEMETRY_ENABLED: value },
+          "darwin",
+        );
+        assert.deepEqual(result, { beforeDiscovery: null, afterDiscovery: allowed });
+      }
+      const denied = yield* relayTelemetryEnabled(
+        { T3CODE_TELEMETRY_ENABLED: "true" },
+        undefined,
+        { DO_NOT_TRACK: "1" },
+        "darwin",
+      );
+      assert.deepEqual(denied, { beforeDiscovery: null, afterDiscovery: false });
+    }),
+  );
 
   it.effect("reads the desktop host opt-out before returning the renderer policy", () =>
     Effect.gen(function* () {

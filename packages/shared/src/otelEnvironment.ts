@@ -80,6 +80,12 @@ const flag = (
 const T3CODE_TRUE = ["true", "yes", "on", "1", "y"];
 const T3CODE_FALSE = ["false", "no", "off", "0", "n"];
 
+export const isTelemetryOptIn = (value: string | null | undefined) =>
+  T3CODE_TRUE.includes(value?.trim().toLowerCase() ?? "");
+
+export const isTelemetryOptOut = (value: string | null | undefined) =>
+  T3CODE_FALSE.includes(value?.trim().toLowerCase() ?? "");
+
 const RESOURCE_ATTRIBUTES = "OTEL_RESOURCE_ATTRIBUTES";
 
 interface ResourceAttributes {
@@ -335,8 +341,8 @@ const CI_VARIABLES = [
   "APPVEYOR",
 ] as const;
 
-/** CI runs are not installs, so telemetry is off there unless `T3CODE_TELEMETRY_ENABLED` says otherwise. */
-export const isCiEnvironment = (env: Readonly<Record<string, string | undefined>>) =>
+/** Relay traces are off on CI runners unless explicitly enabled. */
+const isCiEnvironment = (env: Readonly<Record<string, string | undefined>>) =>
   CI_VARIABLES.some((name) => {
     const value = env[name]?.trim().toLowerCase();
     return value !== undefined && value !== "" && value !== "false" && value !== "0";
