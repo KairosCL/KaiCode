@@ -1,6 +1,6 @@
 # Product usage data and diagnostics
 
-KaiCode keeps product usage events off by default. The macOS desktop app also requires explicit opt-in for [T3 Connect relay diagnostics](#relay-connection-diagnostics), including on first launch. Other desktop builds and standalone servers enable relay diagnostics by default outside CI. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
+KaiCode keeps product usage events and [T3 Connect relay diagnostics](#relay-connection-diagnostics) off unless you opt in with `T3CODE_TELEMETRY_ENABLED=true`. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
 
 ## Product usage events
 
@@ -15,7 +15,7 @@ To opt in on the server, set `T3CODE_TELEMETRY_ENABLED=true` before starting it.
 
 ## Relay connection diagnostics
 
-T3 Connect sends connection timings, request paths, environment/thread IDs, and error types (no addresses, logs, or stack frames) to Axiom. Disabled by the server telemetry opt-outs above or by `T3CODE_OTEL_SDK_DISABLED` / `OTEL_SDK_DISABLED`.
+After you opt in with `T3CODE_TELEMETRY_ENABLED=true` (set the same way as for product usage events), T3 Connect sends connection timings, request paths, environment/thread IDs, and error types (no addresses, logs, or stack frames) to Axiom. The opt-outs above and `T3CODE_OTEL_SDK_DISABLED` / `OTEL_SDK_DISABLED` turn them off even after you opt in.
 
 ## Agent feedback
 
