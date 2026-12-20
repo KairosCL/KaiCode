@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "id": "kairos-digital",
+  "name": "Kairós",
+  "appearance": "dark",
+  "colors": {
+    "canvas": "#08090a",
+    "chrome": "#0f1011",
+    "toolbar": "#0f1011",
+    "toolbarForeground": "#f7f8f8",
+    "toolbarBorder": "#25272b",
+    "toolbarControl": "#191b1f",
+    "toolbarControlForeground": "#e7e9ee",
+    "toolbarControlHover": "#252934",
+    "surface": "#141516",
+    "surfaceRaised": "#1b1c1f",
+    "surfaceOverlay": "#1c1e23",
+    "text": "#f7f8f8",
+    "textMuted": "#a5abb6",
+    "border": "#292b30",
+    "input": "#373b43",
+    "focus": "#4d7cfe",
+    "accent": "#8fb0ff",
+    "accentForeground": "#08090a",
+    "secondary": "#1c1e23",
+    "secondaryForeground": "#e6e9f1",
+    "muted": "#191b20",
+    "mutedForeground": "#a5abb6",
+    "placeholder": "#949ba7",
+    "secondaryLabel": "#969eab",
+    "iconMuted": "#99a1b0",
+    "error": "#ff808d",
+    "errorForeground": "#ff98a4",
+    "errorSurface": "#351820",
+    "warning": "#f2b35b",
+    "warningForeground": "#f7c787",
+    "warningSurface": "#312313",
+    "update": "#8fb0ff",
+    "updateForeground": "#acc5ff",
+    "updateSurface": "#14213e",
+    "accentSurface": "#1c2948",
+    "accentSurfaceForeground": "#dce6ff",
+    "messageSurface": "#1b1c1f",
+    "messageForeground": "#f7f8f8",
+    "messageAction": "#f7f8f8",
+    "messageActionForeground": "#08090a",
+    "messageActionHover": "#d9dbe0",
+    "codeBackground": "#0f1011",
+    "codeForeground": "#e7eaf1",
+    "searchMatchBackground": "#594020",
+    "searchMatchForeground": "#fff5de",
+    "searchMatchActiveBackground": "#f2b35b",
+    "searchMatchActiveForeground": "#08090a",
+    "sidebar": "#0f1011",
+    "sidebarForeground": "#e7e9ef",
+    "sidebarMutedForeground": "#a8afbc",
+    "sidebarControlSurface": "#191b1f",
+    "sidebarRowHover": "#1b1e25",
+    "sidebarRowActive": "#18233d",
+    "sidebarRowSelected": "#202e50",
+    "sidebarBorder": "#24262a",
+    "terminalBackground": "#08090a",
+    "terminalForeground": "#e7eaf1",
+    "terminalCursor": "#8fb0ff",
+    "terminalSelection": "#263b68",
+    "terminalScrollbar": "#33363e",
+    "terminalScrollbarHover": "#555c6b"
+  },
+  "variants": {
+    "light": {
+      "canvas": "#f7f8fb",
+      "chrome": "#f1f3f8",
+      "toolbar": "#ffffff",
+      "toolbarForeground": "#08090a",
+      "toolbarBorder": "#e0e3eb",
+      "toolbarControl": "#f1f3f8",
+      "toolbarControlForeground": "#222631",
+      "toolbarControlHover": "#e4eafa",
+      "surface": "#ffffff",
+      "surfaceRaised": "#ffffff",
+      "surfaceOverlay": "#ffffff",
+      "text": "#08090a",
+      "textMuted": "#545b68",
+      "border": "#dce0e8",
+      "input": "#c5ccda",
+      "focus": "#2d4fc4",
+      "accent": "#2d4fc4",
+      "accentForeground": "#ffffff",
+      "secondary": "#eef1f8",
+      "secondaryForeground": "#252b3b",
+      "muted": "#f0f2f7",
+      "mutedForeground": "#545b68",
+      "placeholder": "#606677",
+      "secondaryLabel": "#555f70",
+      "iconMuted": "#5c6678",
+      "error": "#b62342",
+      "errorForeground": "#9d1832",
+      "errorSurface": "#ffebef",
+      "warning": "#925400",
+      "warningForeground": "#714200",
+      "warningSurface": "#fff2d8",
+      "update": "#2d4fc4",
+      "updateForeground": "#223e9d",
+      "updateSurface": "#e8eeff",
+      "accentSurface": "#e5edff",
+      "accentSurfaceForeground": "#1d398d",
+      "messageSurface": "#e8eeff",
+      "messageForeground": "#101c3a",
+      "messageAction": "#2d4fc4",
+      "messageActionForeground": "#ffffff",
+      "messageActionHover": "#203d9f",
+      "codeBackground": "#f1f3f8",
+      "codeForeground": "#192236",
+      "searchMatchBackground": "#ffe4ad",
+      "searchMatchForeground": "#402700",
+      "searchMatchActiveBackground": "#2d4fc4",
+      "searchMatchActiveForeground": "#ffffff",
+      "sidebar": "#f0f2f7",
+      "sidebarForeground": "#162039",
+      "sidebarMutedForeground": "#4d586c",
+      "sidebarControlSurface": "#ffffff",
+      "sidebarRowHover": "#e7ebf4",
+      "sidebarRowActive": "#dfe8ff",
+      "sidebarRowSelected": "#d6e2ff",
+      "sidebarBorder": "#dce1eb",
+      "terminalBackground": "#ffffff",
+      "terminalForeground": "#192236",
+      "terminalCursor": "#2d4fc4",
+      "terminalSelection": "#d0e0ff",
+      "terminalScrollbar": "#c8cdd9",
+      "terminalScrollbarHover": "#949eaf"
+    }
+  },
+  "syntax": {
+    "dark": {
+      "foreground": {
+        "color": "#e7eaf1"
+      },
+      "comment": {
+        "color": "#949ba7",
+        "font_style": "italic"
+      },
+      "string": {
+        "color": "#84dcb0"
+      },
+      "string.escape": {
+        "color": "#f59fcf"
+      },
+      "string.regex": {
+        "color": "#f6bb78"
+      },
+      "number": {
+        "color": "#f2b35b"
+      },
+      "boolean": {
+        "color": "#f59fcf"
+      },
+      "constant": {
+        "color": "#f5bf7d"
+      },
+      "keyword": {
+        "color": "#b69bff"
+      },
+      "keyword.declaration": {
+        "color": "#c2aaff"
+      },
+      "keyword.import": {
+        "color": "#f59fcf"
+      },
+      "operator": {
+        "color": "#c5b7ef"
+      },
+      "function": {
+        "color": "#8fb0ff"
+      },
+      "type": {
+        "color": "#89d6e6"
+      },
+      "variable": {
+        "color": "#e7eaf1"
+      },
+      "variable.parameter": {
+        "color": "#f7c4e1"
+      },
+      "variable.special": {
+        "color": "#f59fcf"
+      },
+      "property": {
+        "color": "#b7cdfc"
+      },
+      "punctuation": {
+        "color": "#abb3c5"
+      },
+      "tag": {
+        "color": "#b69bff"
+      },
+      "attribute": {
+        "color": "#8fb0ff"
+      },
+      "namespace": {
+        "color": "#89d6e6"
+      },
+      "title": {
+        "color": "#8fb0ff"
+      },
+      "link_uri": {
+        "color": "#8fb0ff"
+      },
+      "text.literal": {
+        "color": "#84dcb0"
+      },
+      "diff.plus": {
+        "color": "#4cc38a"
+      },
+      "diff.minus": {
+        "color": "#ff909b"
+      }
+    },
+    "light": {
+      "foreground": {
+        "color": "#192236"
+      },
+      "comment": {
+        "color": "#596477",
+        "font_style": "italic"
+      },
+      "string": {
+        "color": "#106143"
+      },
+      "string.escape": {
+        "color": "#9c2e6e"
+      },
+      "string.regex": {
+        "color": "#854200"
+      },
+      "number": {
+        "color": "#884800"
+      },
+      "boolean": {
+        "color": "#9c2e6e"
+      },
+      "constant": {
+        "color": "#884800"
+      },
+      "keyword": {
+        "color": "#6535b4"
+      },
+      "keyword.declaration": {
+        "color": "#6034b4"
+      },
+      "keyword.import": {
+        "color": "#982568"
+      },
+      "operator": {
+        "color": "#5b427a"
+      },
+      "function": {
+        "color": "#2d4fc4"
+      },
+      "type": {
+        "color": "#00667b"
+      },
+      "variable": {
+        "color": "#192236"
+      },
+      "variable.parameter": {
+        "color": "#8c3564"
+      },
+      "variable.special": {
+        "color": "#982568"
+      },
+      "property": {
+        "color": "#244488"
+      },
+      "punctuation": {
+        "color": "#535e73"
+      },
+      "tag": {
+        "color": "#6535b4"
+      },
+      "attribute": {
+        "color": "#2d4fc4"
+      },
+      "namespace": {
+        "color": "#00667b"
+      },
+      "title": {
+        "color": "#2d4fc4"
+      },
+      "link_uri": {
+        "color": "#2d4fc4"
+      },
+      "text.literal": {
+        "color": "#106143"
+      },
+      "diff.plus": {
+        "color": "#126339"
+      },
+      "diff.minus": {
+        "color": "#aa203f"
+      }
+    }
+  },
+  "css": ":root {\n  --font-sans: \"Inter Variable\", Inter, -apple-system, system-ui, sans-serif;\n  --font-mono: \"JetBrains Mono\", \"SF Mono\", Menlo, Consolas, \"Liberation Mono\", monospace;\n}\n[data-slot=\"sidebar-inner\"] {\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1536' height='96' viewBox='0 0 1536 96' fill='none'%3E%3Cdefs%3E%3CradialGradient id='gb' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='translate(70 -6) scale(300 116)'%3E%3Cstop stop-color='%234d7cfe' stop-opacity='0.3'/%3E%3Cstop offset='1' stop-color='%234d7cfe' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='gv' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='translate(250 4) scale(170 84)'%3E%3Cstop stop-color='%238b6cff' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%238b6cff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='gp' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='translate(400 26) scale(190 84)'%3E%3Cstop stop-color='%23f59fcf' stop-opacity='0.13'/%3E%3Cstop offset='1' stop-color='%23f59fcf' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpattern id='gl' width='640' height='96' patternUnits='userSpaceOnUse'%3E%3Crect width='640' height='96' fill='url(%23gb)'/%3E%3Crect width='640' height='96' fill='url(%23gv)'/%3E%3Crect width='640' height='96' fill='url(%23gp)'/%3E%3C/pattern%3E%3CradialGradient id='halo'%3E%3Cstop stop-color='%234d7cfe' stop-opacity='0.55'/%3E%3Cstop offset='1' stop-color='%234d7cfe' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='halop'%3E%3Cstop stop-color='%23f59fcf' stop-opacity='0.55'/%3E%3Cstop offset='1' stop-color='%23f59fcf' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='done' x1='24' y1='0' x2='120' y2='0' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%234d7cfe'/%3E%3Cstop offset='1' stop-color='%238b6cff'/%3E%3C/linearGradient%3E%3Cpattern id='tl' width='384' height='96' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 70H384' stroke='%23ffffff' stroke-opacity='0.13' stroke-width='.6'/%3E%3Cg stroke='%23ffffff' stroke-width='.6'%3E%3Cpath d='M0 66V70' stroke-opacity='0.26'/%3E%3Cpath d='M16 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M32 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M48 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M64 66V70' stroke-opacity='0.26'/%3E%3Cpath d='M80 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M96 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M112 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M128 66V70' stroke-opacity='0.26'/%3E%3Cpath d='M144 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M160 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M176 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M192 66V70' stroke-opacity='0.26'/%3E%3Cpath d='M208 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M224 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M240 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M256 66V70' stroke-opacity='0.26'/%3E%3Cpath d='M272 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M288 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M304 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M320 66V70' stroke-opacity='0.26'/%3E%3Cpath d='M336 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M352 68V70' stroke-opacity='0.14'/%3E%3Cpath d='M368 68V70' stroke-opacity='0.14'/%3E%3C/g%3E%3Cpath d='M24 70H120' stroke='url(%23done)' stroke-opacity='.8' stroke-width='.9'/%3E%3Ccircle cx='24' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='24' cy='70' r='2.6' fill='%234d7cfe'/%3E%3Ccircle cx='72' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='72' cy='70' r='2.6' fill='%234d7cfe'/%3E%3Ccircle cx='120' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='120' cy='70' r='2.6' fill='%234d7cfe'/%3E%3Ccircle cx='312' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='312' cy='70' r='2.6' fill='%234d7cfe'/%3E%3Ccircle cx='216' cy='70' r='2.3' fill='none' stroke='%23ffffff' stroke-opacity='0.4' stroke-width='.8'/%3E%3Ccircle cx='360' cy='70' r='2.3' fill='none' stroke='%23ffffff' stroke-opacity='0.4' stroke-width='.8'/%3E%3Ccircle cx='168' cy='70' r='2.3' fill='none' stroke='%23f59fcf' stroke-opacity='.7' stroke-width='.8' stroke-dasharray='1.2 1.2'/%3E%3Cpath d='M171 66Q216.0 52 260 65' stroke='%23f59fcf' stroke-opacity='.75' stroke-width='.8' stroke-dasharray='2 2.4' fill='none'/%3E%3Cpath d='M256 62.5L260 65L255.4 66.6' stroke='%23f59fcf' stroke-opacity='.8' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='264' cy='70' r='6.5' fill='url(%23halop)'/%3E%3Ccircle cx='264' cy='70' r='2.6' fill='%23f59fcf'/%3E%3C/pattern%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='96' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.5' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.74' stop-color='%23fff' stop-opacity='0.78'/%3E%3Cstop offset='0.86' stop-color='%23fff' stop-opacity='0.35'/%3E%3Cstop offset='0.97' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='1536' height='96'%3E%3Crect width='1536' height='96' fill='url(%23f)'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Crect width='1536' height='96' fill='url(%23gl)'/%3E%3Crect width='1536' height='96' fill='url(%23tl)'/%3E%3C/g%3E%3C/svg%3E\"), radial-gradient(360px 210px at 0% 0%, rgba(77,124,254,.085), transparent 74%);\n  background-repeat: no-repeat;\n  background-position: left top;\n  background-size: auto 80px, 100% 100%;\n}\n:root:not(.dark) [data-slot=\"sidebar-inner\"] {\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1536' height='96' viewBox='0 0 1536 96' fill='none'%3E%3Cdefs%3E%3CradialGradient id='gb' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='translate(70 -6) scale(300 116)'%3E%3Cstop stop-color='%234d7cfe' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%234d7cfe' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='gv' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='translate(250 4) scale(170 84)'%3E%3Cstop stop-color='%238b6cff' stop-opacity='0.09'/%3E%3Cstop offset='1' stop-color='%238b6cff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='gp' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='translate(400 26) scale(190 84)'%3E%3Cstop stop-color='%23f59fcf' stop-opacity='0.13'/%3E%3Cstop offset='1' stop-color='%23f59fcf' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpattern id='gl' width='640' height='96' patternUnits='userSpaceOnUse'%3E%3Crect width='640' height='96' fill='url(%23gb)'/%3E%3Crect width='640' height='96' fill='url(%23gv)'/%3E%3Crect width='640' height='96' fill='url(%23gp)'/%3E%3C/pattern%3E%3CradialGradient id='halo'%3E%3Cstop stop-color='%232d4fc4' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%232d4fc4' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='halop'%3E%3Cstop stop-color='%23e06aa8' stop-opacity='0.35'/%3E%3Cstop offset='1' stop-color='%23e06aa8' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='done' x1='24' y1='0' x2='120' y2='0' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%232d4fc4'/%3E%3Cstop offset='1' stop-color='%236b4fe0'/%3E%3C/linearGradient%3E%3Cpattern id='tl' width='384' height='96' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 70H384' stroke='%2308090a' stroke-opacity='0.14' stroke-width='.6'/%3E%3Cg stroke='%2308090a' stroke-width='.6'%3E%3Cpath d='M0 66V70' stroke-opacity='0.18'/%3E%3Cpath d='M16 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M32 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M48 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M64 66V70' stroke-opacity='0.18'/%3E%3Cpath d='M80 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M96 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M112 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M128 66V70' stroke-opacity='0.18'/%3E%3Cpath d='M144 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M160 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M176 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M192 66V70' stroke-opacity='0.18'/%3E%3Cpath d='M208 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M224 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M240 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M256 66V70' stroke-opacity='0.18'/%3E%3Cpath d='M272 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M288 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M304 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M320 66V70' stroke-opacity='0.18'/%3E%3Cpath d='M336 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M352 68V70' stroke-opacity='0.1'/%3E%3Cpath d='M368 68V70' stroke-opacity='0.1'/%3E%3C/g%3E%3Cpath d='M24 70H120' stroke='url(%23done)' stroke-opacity='.8' stroke-width='.9'/%3E%3Ccircle cx='24' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='24' cy='70' r='2.6' fill='%232d4fc4'/%3E%3Ccircle cx='72' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='72' cy='70' r='2.6' fill='%232d4fc4'/%3E%3Ccircle cx='120' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='120' cy='70' r='2.6' fill='%232d4fc4'/%3E%3Ccircle cx='312' cy='70' r='6.5' fill='url(%23halo)'/%3E%3Ccircle cx='312' cy='70' r='2.6' fill='%232d4fc4'/%3E%3Ccircle cx='216' cy='70' r='2.3' fill='none' stroke='%2308090a' stroke-opacity='0.3' stroke-width='.8'/%3E%3Ccircle cx='360' cy='70' r='2.3' fill='none' stroke='%2308090a' stroke-opacity='0.3' stroke-width='.8'/%3E%3Ccircle cx='168' cy='70' r='2.3' fill='none' stroke='%23e06aa8' stroke-opacity='.7' stroke-width='.8' stroke-dasharray='1.2 1.2'/%3E%3Cpath d='M171 66Q216.0 52 260 65' stroke='%23e06aa8' stroke-opacity='.75' stroke-width='.8' stroke-dasharray='2 2.4' fill='none'/%3E%3Cpath d='M256 62.5L260 65L255.4 66.6' stroke='%23e06aa8' stroke-opacity='.8' stroke-width='.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='264' cy='70' r='6.5' fill='url(%23halop)'/%3E%3Ccircle cx='264' cy='70' r='2.6' fill='%23e06aa8'/%3E%3C/pattern%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='96' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.5' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.74' stop-color='%23fff' stop-opacity='0.78'/%3E%3Cstop offset='0.86' stop-color='%23fff' stop-opacity='0.35'/%3E%3Cstop offset='0.97' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cmask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='1536' height='96'%3E%3Crect width='1536' height='96' fill='url(%23f)'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Crect width='1536' height='96' fill='url(%23gl)'/%3E%3Crect width='1536' height='96' fill='url(%23tl)'/%3E%3C/g%3E%3C/svg%3E\"), radial-gradient(360px 210px at 0% 0%, rgba(77,124,254,.085), transparent 74%);\n}\n[data-user-message-bubble] {\n  border-radius: 14px 14px 4px 14px;\n  box-shadow: inset 0 0 0 1px rgba(77,124,254,.15);\n}\n[data-slot=\"composer-host\"]:focus-within {\n  outline: 1px solid var(--app-theme-focus, #4d7cfe);\n  outline-offset: 1px;\n  box-shadow: -10px 3px 30px -10px rgba(77,124,254,.19), 10px 4px 26px -12px rgba(139,108,255,.17);\n}\n.chat-markdown a[href] {\n  text-underline-offset: .2em;\n  text-decoration-thickness: 1px;\n}\n.chat-markdown-codeblock {\n  border-radius: 14px;\n}\n[data-thread-item] [aria-current=\"page\"] {\n  background-image: linear-gradient(var(--app-theme-accent, #8fb0ff), var(--app-theme-accent, #8fb0ff));\n  background-size: 3px 62%;\n  background-position: left center;\n  background-repeat: no-repeat;\n}\n[dir=\"rtl\"] [data-thread-item] [aria-current=\"page\"] {\n  background-position: right center;\n}\n[data-thread-item] [role=\"button\"]:focus-visible {\n  outline: 2px solid var(--app-theme-focus, #4d7cfe);\n  outline-offset: -2px;\n}\n[data-chat-header] {\n  background-image: linear-gradient(90deg, #4d7cfe, #8b6cff 35%, #f59fcf 62%, transparent);\n  background-position: left bottom;\n  background-repeat: no-repeat;\n  background-size: min(220px, 42%) 2px;\n}\n.chat-markdown :is(h1, h2, h3) {\n  letter-spacing: -.02em;\n  text-wrap: balance;\n}\n.chat-markdown :is(p, li) {\n  line-height: 1.6;\n}\n.chat-markdown :is(pre, code, kbd) {\n  font-variant-ligatures: none;\n}\n.chat-markdown :is(p, li) > a[href]:focus-visible {\n  outline: 2px solid var(--app-theme-focus, #4d7cfe);\n  outline-offset: 2px;\n}\n@media (prefers-reduced-motion: no-preference) {\n  [data-thread-item] [role=\"button\"]:not([aria-busy=\"true\"]):not(:active) {\n    transition: background-color 150ms ease-out, color 150ms ease-out, opacity 150ms ease-out;\n  }\n  [data-slot=\"composer-host\"] {\n    transition: box-shadow 150ms ease-out, outline-color 150ms ease-out;\n  }\n}"
+}
