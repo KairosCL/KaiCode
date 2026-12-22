@@ -1,0 +1,111 @@
+name: KaiCode release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact KaiCode build version, e.g. 0.1.17-kaicode.g0123456789ab"
+        required: true
+        type: string
+      runs:
+        description: "Successful AppImage, DMG or CLI run IDs from the merged PR, comma-separated"
+        required: true
+        type: string
+  pull_request:
+    branches: [kaicode]
+    paths:
+      - .github/workflows/kaicode-release.yml
+      - .github/scripts/kaicode-release.test.py
+      - .github/scripts/kaicode-stage-release.py
+      - .github/scripts/kaicode-confidentiality.py
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'KairosCL/KaiCode' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/kaicode')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Install inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends 7zip ripgrep squashfs-tools
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scanner.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scanner.tar.gz' | sha256sum -c -
+          tar -xzf scanner.tar.gz gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Test release safeguards
+        run: python3 -B .github/scripts/kaicode-release.test.py
+
+      - name: Verify the merged candidate and download existing artifacts
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          BUILD_RUNS: ${{ inputs.runs }}
+        run: |
+          python3 -B .github/scripts/kaicode-stage-release.py "$RUNNER_TEMP/assets"
+          upstream="v${VERSION%%-kaicode.*}"
+          git fetch --quiet --no-tags https://github.com/pingdotgg/t3code.git "refs/tags/$upstream:refs/upstream-releases/$upstream"
+
+      - name: Check fork source and unpacked binaries
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+          KAICODE_PRIVATE_TERMS: ${{ secrets.KAICODE_PRIVATE_TERMS }}
+          GOMEMLIMIT: 1GiB
+        run: python3 -B .github/scripts/kaicode-confidentiality.py "$RUNNER_TEMP/assets"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/assets/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  draft:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'KairosCL/KaiCode' && github.ref == 'refs/heads/kaicode'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: kaicode-draft-${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: assets
+
+      - name: Create an unpublished draft for manual review
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          test "$(gh api "repos/$GH_REPO/commits/kaicode" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/git/matching-refs/tags/kaicode-$VERSION" --jq length)" = 0
+          gh release create "kaicode-$VERSION" --draft --target "$GITHUB_SHA" \
+            --title "KaiCode $VERSION" \
+            --notes "KaiCode is an unofficial fork of T3 Code, not affiliated with or endorsed by T3 Tools, Inc. Verify downloads against SHA256SUMS. macOS builds are ad hoc signed and not notarized." \
+            ./*

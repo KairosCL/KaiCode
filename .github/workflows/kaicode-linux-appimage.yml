@@ -65,6 +65,6 @@ jobs:
         with:
           name: KaiCode-linux-x64
           path: release/KaiCode-x86_64.AppImage
-          retention-days: 1
+          retention-days: 2
           compression-level: 0
           if-no-files-found: error
