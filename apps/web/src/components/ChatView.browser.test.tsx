@@ -17,7 +17,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser";
 
 import { AppRoot } from "~/AppRoot";
-import "~/index.css";
+import appCss from "~/index.css?inline";
 // The route loads ChatView lazily, and its first transform (React Compiler over ~4k lines)
 // takes 6-11s; importing it here keeps that out of the test's timeout.
 import "~/components/ChatView";
@@ -179,10 +179,16 @@ it("offers a pending command once at the composer and answers only its request",
     createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${docs.id}`] }),
   );
   await router.load();
-  await using _app = await render(<AppRoot router={router} />, {
-    // AppRoot brings its own router.
-    router: false,
-  });
+  await using _app = await render(
+    <>
+      <style>{appCss}</style>
+      <AppRoot router={router} />
+    </>,
+    {
+      // AppRoot brings its own router.
+      router: false,
+    },
+  );
   const needs = page.getByRole("button", { name: "Needs you 1" });
   const active = page.getByRole("button", { name: "Active 1" });
   const completed = page.getByRole("button", { name: "Completed 2" });
@@ -985,10 +991,16 @@ it("opening the right panel keeps the chat on screen", async () => {
     createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
   );
   await router.load();
-  await using _app = await render(<AppRoot router={router} />, {
-    // AppRoot brings its own router.
-    router: false,
-  });
+  await using _app = await render(
+    <>
+      <style>{appCss}</style>
+      <AppRoot router={router} />
+    </>,
+    {
+      // AppRoot brings its own router.
+      router: false,
+    },
+  );
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();
 
   const controlPositions = () =>
