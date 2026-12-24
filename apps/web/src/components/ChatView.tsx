@@ -374,10 +374,11 @@ import {
   PanelLayoutControls,
   type PanelLayoutControlsProps,
   RightPanelMaximizeControl,
-  ThreadPanelHeaderControl,
   WorkspaceTitlebarControls,
 } from "./chat/PanelLayoutControls";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
+import { PendingApprovalCard } from "./chat/TimelinePendingApprovalRow";
+import { SecretRequestCard } from "./chat/SecretRequestCard";
 import { ThreadDetailsPanel } from "./chat/ThreadDetailsPanel";
 import { NoActiveThreadState } from "./NoActiveThreadState";
 import {
@@ -1291,8 +1292,20 @@ export default function ChatView(props: ChatViewProps) {
     recovery: activeThreadShell?.limitRecovery,
     snoozedUntil: activeThreadShell?.snoozedUntil,
   });
+  const inlineFailure =
+    threadErrorIsServerRuntimeError &&
+    visibleThreadError !== null &&
+    serverVisibleTurnItems.some(
+      ({ item, visibility }) =>
+        visibility === "local" &&
+        item.type === "error" &&
+        item.status === "failed" &&
+        item.parentItemId === null &&
+        item.failure.message === visibleThreadError &&
+        serverRuntime?.lastErrorSource?.startsWith(`${item.id}@`),
+    );
   const timelineThreadError =
-    limitRecoveryRun !== null && visibleThreadError === serverRuntime?.lastError
+    inlineFailure || (limitRecoveryRun !== null && visibleThreadError === serverRuntime?.lastError)
       ? null
       : visibleThreadError;
 
@@ -1364,6 +1377,7 @@ export default function ChatView(props: ChatViewProps) {
   const rightPanelPresent = rightPanelPresence.present;
   const rightPanelControlsInPanel =
     shouldUsePlanSidebarSheet && rightPanelPresent && rightPanelOpen;
+  // Electron's draggable header intercepts clicks on overlapping siblings, regardless of z-index.
   const rightPanelControlsAtRoot = rightPanelPresent && !shouldUsePlanSidebarSheet;
   // What the panel draws, which outlives `rightPanelState` while the panel animates closed.
   const renderedRightPanelState =
@@ -2126,6 +2140,25 @@ export default function ChatView(props: ChatViewProps) {
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
   const composerMounted = !showProviderSubagentBar;
+  const dockedApprovals = pendingApprovals.filter(
+    (approval) => composerMounted && !heldApprovalRequestIds.has(approval.requestId),
+  );
+  const dockedSecrets = serverVisibleTurnItems.flatMap(({ item, visibility }) =>
+    composerMounted &&
+    visibility === "local" &&
+    item.type === "secret_request" &&
+    item.secretStatus === "pending"
+      ? [item]
+      : [],
+  );
+  const dockedItemIds = new Set<string>(dockedSecrets.map((item) => item.id));
+  if (dockedApprovals.length) {
+    const ids = new Set(dockedApprovals.map((approval) => approval.requestId));
+    for (const { item, visibility } of serverVisibleTurnItems) {
+      if (visibility === "local" && item.type === "approval_request" && ids.has(item.requestId))
+        dockedItemIds.add(item.id);
+    }
+  }
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -3955,10 +3988,9 @@ export default function ChatView(props: ChatViewProps) {
   const panelToggleControls = (
     <PanelLayoutControls
       {...panelToggleControlProps}
-      showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
+      showThreadPanelControl={!rightPanelMaximized}
     />
   );
-  const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
   const panelLayoutControls = (
     <WorkspaceTitlebarControls
       showMaximizeControl={!shouldUsePlanSidebarSheet}
@@ -4034,7 +4066,6 @@ export default function ChatView(props: ChatViewProps) {
               />
             ) : null}
             {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
-            {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
             <ChatHeader
               activeThreadEnvironmentId={activeThread.environmentId}
               activeThreadId={activeThread.id}
@@ -4108,7 +4139,9 @@ export default function ChatView(props: ChatViewProps) {
             >
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
+                  dockedItemIds={dockedItemIds}
                   pendingApprovals={pendingApprovals}
+                  approvalsDocked={composerMounted}
                   heldApprovalRequestIds={heldApprovalRequestIds}
                   respondingRequestIds={respondingRequestIds}
                   onRespondToApproval={onRespondToApprovalStable}
@@ -4285,7 +4318,29 @@ export default function ChatView(props: ChatViewProps) {
                         : undefined
                     }
                   >
-                    <ChildThreadApprovals threadRef={activeThreadRef} />
+                    <div
+                      key={routeThreadKey}
+                      className="max-h-[min(36dvh,24rem)] overflow-y-auto overscroll-contain empty:hidden"
+                    >
+                      {dockedApprovals.map((approval) => (
+                        <PendingApprovalCard
+                          key={approval.requestId}
+                          approval={approval}
+                          respondingRequestIds={respondingRequestIds}
+                          canOperateThread={canOperateThread}
+                          onRespondToApproval={onRespondToApprovalStable}
+                        />
+                      ))}
+                      {dockedSecrets.map((item) => (
+                        <SecretRequestCard
+                          key={item.id}
+                          environmentId={environmentId}
+                          item={item}
+                          visibility="local"
+                        />
+                      ))}
+                      <ChildThreadApprovals threadRef={activeThreadRef} />
+                    </div>
                     <div className="relative">
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host

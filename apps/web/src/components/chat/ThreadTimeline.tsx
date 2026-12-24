@@ -18,6 +18,7 @@ import { MessagesTimeline } from "./MessagesTimeline";
  * assistant text reaches only its own row, through useAssistantMessageText.
  */
 export function ThreadTimeline({
+  dockedItemIds,
   threadDetailRef,
   entriesInput,
   draftEntries,
@@ -26,6 +27,7 @@ export function ThreadTimeline({
   detailLoading,
   ...timelineProps
 }: Omit<ComponentProps<typeof MessagesTimeline>, "timelineEntries"> & {
+  dockedItemIds?: ReadonlySet<string>;
   /** Null until the thread's detail may load; see resolveThreadDetailRef. */
   threadDetailRef: ScopedThreadRef | null;
   entriesInput: Omit<TimelineEntriesInput, "visibleTurnItems">;
@@ -59,7 +61,18 @@ export function ThreadTimeline({
     }
     rememberReadyThreadTimeline({ threadKey: activeThreadKey, entries });
   }, [activeThreadKey, detailLoading, entries]);
+  const timelineEntries = dockedItemIds?.size
+    ? displayedEntries.filter((entry) => {
+        const row =
+          entry.kind === "work"
+            ? entry.entry.projectedItem
+            : entry.kind === "event"
+              ? entry.projectedItem
+              : undefined;
+        return !row || row.visibility !== "local" || !dockedItemIds.has(row.item.id);
+      })
+    : displayedEntries;
   return (
-    <MessagesTimeline {...timelineProps} syncing={syncing} timelineEntries={displayedEntries} />
+    <MessagesTimeline {...timelineProps} syncing={syncing} timelineEntries={timelineEntries} />
   );
 }

@@ -32,7 +32,16 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
     widthStorageKey,
   });
   if (!sheet) {
-    return <RightPanelTabs {...tabs} mode="inline" maximized={maximized} inlineSize={inlineSize} />;
+    // Reserve the four fixed titlebar buttons without taking space from other pages' tab bars.
+    return (
+      <RightPanelTabs
+        {...tabs}
+        mode="inline"
+        maximized={maximized}
+        inlineSize={inlineSize}
+        layoutControls={<span aria-hidden className="w-32 shrink-0 [-webkit-app-region:no-drag]" />}
+      />
+    );
   }
   return (
     <RightPanelSheet

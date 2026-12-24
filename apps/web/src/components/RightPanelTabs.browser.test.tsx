@@ -144,6 +144,7 @@ describe("add surface launcher", () => {
         open
         surfaces={[]}
         activeSurfaceId={null}
+        browserAvailable={false}
         keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
         onAddFiles={onAddFiles}
       >
@@ -151,9 +152,12 @@ describe("add surface launcher", () => {
       </RightPanelTabs>,
     );
 
+    await expect.element(page.getByRole("button", { name: /^Files/ })).toBeVisible();
+    expect(page.getByText("Browser", { exact: true }).query()).toBeNull();
     expect(await pressModT()).toBe(true);
     const menu = page.getByRole("menu");
     await expect.element(menu).toBeVisible();
+    expect(menu.getByText("Browser", { exact: true }).query()).toBeNull();
     await vi.waitFor(() => {
       expect(menu.element().contains(document.activeElement)).toBe(true);
     });

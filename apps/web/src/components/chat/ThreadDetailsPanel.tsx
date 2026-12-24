@@ -303,12 +303,12 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               />
             ) : null,
           relationships:
-            density === "full" && !props.draftId && (visible.lineage || visible.sideChats) ? (
+            !props.draftId && (visible.lineage || (density === "full" && visible.sideChats)) ? (
               <ThreadRelationshipsPanel
                 environmentId={props.environmentId}
                 threadId={props.threadId}
                 showLineage={visible.lineage}
-                showSideChats={visible.sideChats}
+                showSideChats={density === "full" && visible.sideChats}
               />
             ) : null,
           tasks:

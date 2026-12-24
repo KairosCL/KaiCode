@@ -18,6 +18,8 @@ import {
   deleteSelectedThreadEntries,
   getFallbackThreadIdAfterDelete,
   pinOrderKeyBetween,
+  sidebarApprovalLabel,
+  sidebarInboxRank,
   resolveSidebarSweepKeys,
   resolveThreadStatusPill,
   resolveSidebarDropTarget,
@@ -112,6 +114,64 @@ describe("withoutRemovedCheckout", () => {
     { why: "a removed worktree", thread: worktree, isRepo: false, project: null, to: removed },
   ])("$why", ({ thread, isRepo, project, to }) => {
     expect(withoutRemovedCheckout(thread, { isRepo }, project)).toEqual(to);
+  });
+});
+
+it("distinguishes approval types from the thread summary alone", () => {
+  expect(sidebarApprovalLabel("file-read")).toBe("File read approval");
+  expect(sidebarApprovalLabel("permission")).toBe("App permission approval");
+  expect(sidebarApprovalLabel("mcp-elicitation")).toContain("MCP");
+  expect(sidebarApprovalLabel(undefined)).toBe("Pending Approval");
+});
+
+describe("sidebarInboxRank", () => {
+  it("lifts unread results until visited, respecting server and local visits", () => {
+    const before = "2026-03-09T10:01:00.000Z";
+    const latestRun = makeLatestRun();
+    const done = makeThreadFixture({ latestRun, runtime: null });
+    const unread = { ...done, lastVisitedAt: before };
+    expect(sidebarInboxRank(unread)).toBe(0);
+    expect(sidebarInboxRank({ ...done, lastVisitedAt: latestRun.completedAt }, before)).toBe(2);
+    expect(sidebarInboxRank(done, before)).toBe(0);
+    expect(sidebarInboxRank({ ...done, lastVisitedAt: null }, before)).toBe(2);
+    expect(sidebarInboxRank({ ...unread, runningSubagentCount: 1 })).toBe(1);
+  });
+
+  it("keeps human requests above ongoing work, even when the thread also has a failed check", () => {
+    const now = "2026-01-01T13:00:00.000Z";
+    const thread = makeThreadFixture({
+      latestRun: makeLatestRun(),
+      runtime: null,
+      pullRequests: [
+        {
+          host: "github.com",
+          repository: "sample/demo",
+          number: 1,
+          url: "https://github.com/sample/demo/pull/1",
+          source: "manual",
+          linkedAt: now,
+          stack: null,
+          snapshot: {
+            state: "open",
+            title: "Build",
+            headBranch: "feature",
+            baseBranch: "main",
+            isDraft: false,
+            checksState: "failing",
+            syncedAt: now,
+            updatedAt: now,
+          },
+        },
+      ],
+    });
+    const running = { ...thread, runningSubagentCount: 1 };
+    const done = { ...thread, pullRequests: [] };
+    expect(sidebarInboxRank({ ...running, pendingGuestMessageCount: 1 })).toBe(0);
+    expect(sidebarInboxRank({ ...running, pendingSubagentRequest: "user_input" })).toBe(0);
+    expect(sidebarInboxRank(running)).toBe(1);
+    expect(sidebarInboxRank(thread)).toBe(0);
+    expect(sidebarInboxRank(done)).toBe(2);
+    expect(sidebarInboxRank({ ...done, hasActionableProposedPlan: true })).toBe(0);
   });
 });
 

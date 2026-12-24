@@ -75,6 +75,40 @@ function preview(
 }
 
 describe("sidebar collision detection", () => {
+  it("reorders within an inbox section without borrowing keys from the next one", () => {
+    const items = [
+      pinnedHeader,
+      thread("pin", "pinned"),
+      divider,
+      thread("a", "active"),
+      thread("b", "active"),
+      thread("done", "active"),
+      settledHeader,
+    ];
+    const ranks = new Map([
+      ["pin", 0],
+      ["a", 0],
+      ["b", 0],
+      ["done", 2],
+    ]);
+    expect(resolveSidebarDropTarget(items, "pin", "a", ranks)?.bounds).toEqual({
+      before: "a",
+      after: "b",
+    });
+    expect(resolveSidebarDropTarget(items, "a", "b", ranks)?.bounds).toEqual({
+      before: "b",
+      after: null,
+    });
+    // A single section keeps the normal reorder planner, which can split tied keys.
+    const sameRank = new Map(ranks).set("done", 0);
+    expect(resolveSidebarDropTarget(items, "a", "b", sameRank)).not.toHaveProperty("bounds");
+    expect(resolveSidebarDropTarget(items, "a", "done", ranks)).toBeNull();
+    expect(resolveSidebarDropTarget(items, "done", "b", ranks)).toBeNull();
+    expect(
+      resolveSidebarDropTarget(items, "a", sidebarMarkerId("pinned-header"), ranks)?.section,
+    ).toBe("pinned");
+  });
+
   function collisionArgs(blockedAboveSource = false) {
     const rows = [thread("source", "active"), thread("blocked", "active")];
     const items = [

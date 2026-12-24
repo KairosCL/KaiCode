@@ -107,6 +107,7 @@ import {
 import {
   animateSidebarLayoutChanges,
   resolveSidebarRowAccessibility,
+  sidebarApprovalLabel,
   type SidebarDropVerb,
   type SidebarSection,
   resolveThreadLastVisitedAt,
@@ -1721,7 +1722,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         },
   );
   const middleFolds = resolvedLines.middle === null;
-  const bottomFolds = resolvedLines.bottom === null;
+  const requestKind = thread.source.pendingRuntimeRequest?.kind;
+  const previewRequest =
+    (status === "approval" || status === "input") &&
+    (variant === "card" || variant === "outline" || variant === "folder-multiline") &&
+    (titleLine !== "bottom" || inFolderVariant) &&
+    !props.preview;
+  const bottomFolds = resolvedLines.bottom === null && !previewRequest;
   const tokensFor = (line: "top" | "middle" | "bottom") => resolvedLines[line] ?? [];
   // A time that ends the top line sits in the status slot, where hover swaps it for row controls.
   // Read from the layout: agents folded in from another line join after it.
@@ -1744,7 +1751,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           (titleWraps ? (titleGrows ? "min-h-5 items-start" : "h-10 items-start") : "h-5"),
       )}
     >
-      {renderLine("bottom", tokensFor("bottom"))}
+      {previewRequest ? (
+        <span className="block min-w-0 flex-1 truncate text-xs text-secondary-label">
+          {status === "input" ? gt`Awaiting Input` : sidebarApprovalLabel(requestKind, messages)}
+        </span>
+      ) : (
+        renderLine("bottom", tokensFor("bottom"))
+      )}
     </div>
   );
   const titleLineItems = renderLine("middle", tokensFor("middle"));

@@ -156,7 +156,7 @@ const project: OrchestrationProjectShell = {
   updatedAt: "2026-03-17T19:12:28.000Z",
 };
 
-const base = (threadId: ThreadId, runId: RunId, id: string, ordinal: number) => ({
+export const turnItemBase = (threadId: ThreadId, runId: RunId, id: string, ordinal: number) => ({
   id: TurnItemId.make(id),
   threadId,
   runId,
@@ -175,7 +175,7 @@ const base = (threadId: ThreadId, runId: RunId, id: string, ordinal: number) => 
 
 function userItem(threadId: ThreadId, runId: RunId, id: string, ordinal: number, text: string) {
   return {
-    ...base(threadId, runId, id, ordinal),
+    ...turnItemBase(threadId, runId, id, ordinal),
     type: "user_message",
     messageId: MessageId.make(id),
     text,
@@ -195,7 +195,7 @@ function assistantItem(
   streaming = false,
 ) {
   return {
-    ...base(threadId, runId, id, ordinal),
+    ...turnItemBase(threadId, runId, id, ordinal),
     type: "assistant_message",
     messageId: MessageId.make(id),
     text,
@@ -288,6 +288,7 @@ const parentOf = (thread: FakeThread) => thread.sideChatOf ?? thread.providerSub
 
 function shellOf(thread: FakeThread): OrchestrationV2ThreadShell {
   const latest = thread.runs.at(-1);
+  const pending = thread.runtimeRequests?.find((request) => request.status === "pending");
   const modelSelection = thread.modelSelection ?? MODEL;
   return {
     id: thread.id,
@@ -317,7 +318,9 @@ function shellOf(thread: FakeThread): OrchestrationV2ThreadShell {
     activeRunId: null,
     // Idle reads as waiting on the user, which shows a per-second duration in the sidebar.
     status: latest ? "completed" : "idle",
-    pendingRuntimeRequest: null,
+    pendingRuntimeRequest: pending
+      ? { id: pending.id, kind: pending.kind, createdAt: pending.createdAt }
+      : null,
     latestVisibleMessage: null,
     latestUserMessageAt: AT,
     hasActionableProposedPlan: false,
@@ -682,6 +685,10 @@ export async function rejectPendingCommand(message: string): Promise<void> {
       }),
     ),
   );
+}
+
+export function isThreadSubscribed(threadId: ThreadId): boolean {
+  return threadSubscribers.has(threadId);
 }
 
 /** Commands the app dispatched to the environment, oldest first. */

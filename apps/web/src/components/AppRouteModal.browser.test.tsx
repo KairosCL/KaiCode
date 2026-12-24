@@ -15,20 +15,23 @@ function CommitOnBlurField({ onCommit }: { onCommit: (next: string) => void }) {
 }
 
 describe("AppRouteModal", () => {
-  it("commits a focused field when Esc closes it", async () => {
-    const onCommit = vi.fn();
-    await using _screen = await render(
-      <AppRouteModal label="Settings">
-        <CommitOnBlurField onCommit={onCommit} />
-      </AppRouteModal>,
-      { router: "/settings/general" },
-    );
+  it.each([true, false])(
+    "commits a focused field when Esc closes it (docked: %s)",
+    async (docked) => {
+      const onCommit = vi.fn();
+      await using _screen = await render(
+        <AppRouteModal label="Settings" docked={docked}>
+          <CommitOnBlurField onCommit={onCommit} />
+        </AppRouteModal>,
+        { router: "/settings/general" },
+      );
 
-    await page.getByRole("textbox", { name: "Instructions" }).fill("Keep titles short");
-    await userEvent.keyboard("{Escape}");
+      await page.getByRole("textbox", { name: "Instructions" }).fill("Keep titles short");
+      await userEvent.keyboard("{Escape}");
 
-    expect(onCommit).toHaveBeenCalledWith("Keep titles short");
-  });
+      expect(onCommit).toHaveBeenCalledWith("Keep titles short");
+    },
+  );
 
   // regression: #42075. Navigation: Back (mod+[) leaves the Settings route without closing the dialog.
   it("commits a focused field when the route goes back", async () => {

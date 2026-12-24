@@ -4,6 +4,8 @@ import {
   resolveThreadConnectionStatus,
   resolveThreadWorkingStartedAt,
 } from "@t3tools/client-runtime/state/models";
+import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
+import { visibleThreadPullRequests } from "@t3tools/client-runtime/thread-pull-requests";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import {
   filterVisibleThreadListThreads,
@@ -11,6 +13,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-list";
 import {
   hasUnseenCompletion,
+  resolveThreadListRowStatus,
   resolveThreadListStatus,
   type ThreadListStatusInput,
 } from "@t3tools/client-runtime/state/thread-status";
@@ -27,6 +30,7 @@ import { defaultAnimateLayoutChanges, type AnimateLayoutChanges } from "@dnd-kit
 import {
   type ContextMenuItem,
   type EnvironmentId,
+  type OrchestrationV2PendingRuntimeRequestSummary,
   type ProjectId,
   type ResolvedKeybindingsConfig,
   type ScopedProjectRef,
@@ -298,6 +302,7 @@ export function resolveSidebarDropTarget(
   items: readonly SidebarListItem[],
   activeKey: string,
   overId: string,
+  inboxRanks?: ReadonlyMap<string, number>,
 ): SidebarDropTarget | null {
   const activeIndex = items.findIndex((item) => sidebarListItemId(item) === activeKey);
   const overIndex = items.findIndex((item) => sidebarListItemId(item) === overId);
@@ -414,6 +419,34 @@ export function resolveSidebarDropTarget(
       : undefined;
   let top = at;
   if (joins) while (inGroup(moved[top - 1], group)) top -= 1;
+  // A manual move must never rewrite a different status section's order keys.
+  let bounds: SidebarDropTarget["bounds"];
+  const rank = section === "active" && group === null ? inboxRanks?.get(activeKey) : undefined;
+  if (
+    rank !== undefined &&
+    (listsGroup || activeOrder.some((key) => inboxRanks?.get(key) !== rank))
+  ) {
+    const previous = before?.kind === "thread" ? inboxRanks?.get(before.key) : undefined;
+    const following = after?.kind === "thread" ? inboxRanks?.get(after.key) : undefined;
+    if (
+      (previous !== undefined && previous > rank) ||
+      (following !== undefined && following < rank)
+    )
+      return null;
+    bounds = {
+      before: before?.kind === "thread" && previous === rank ? before.key : null,
+      after: after?.kind === "thread" && following === rank ? after.key : null,
+    };
+  } else if (listsGroup && section !== "settled") {
+    bounds = {
+      before: joins && before?.kind === "thread" ? before.key : lead(at - (joins ? 2 : 1), -1),
+      after: joins
+        ? inGroup(after, group)
+          ? sidebarListItemId(after!)
+          : null
+        : lead(at + block.length, 1),
+    };
+  }
   return {
     ...(heir === undefined ? {} : { heir }),
     ...(joins ? { above: moved.slice(top, at).map(sidebarListItemId) } : {}),
@@ -423,19 +456,7 @@ export function resolveSidebarDropTarget(
     activeOrder,
     rows: section === "pinned" ? pinnedRows : section === "active" ? activeRows : [],
     group,
-    ...(listsGroup && section !== "settled"
-      ? {
-          bounds: {
-            before:
-              joins && before?.kind === "thread" ? before.key : lead(at - (joins ? 2 : 1), -1),
-            after: joins
-              ? inGroup(after, group)
-                ? sidebarListItemId(after!)
-                : null
-              : lead(at + block.length, 1),
-          },
-        }
-      : {}),
+    ...(bounds ? { bounds } : {}),
   };
 }
 
@@ -1001,6 +1022,56 @@ export function useThreadJumpHintsVisible(
         context: threadShortcutContext(routeThreadRef),
       }),
   );
+}
+
+export function sidebarApprovalLabel(
+  kind: OrchestrationV2PendingRuntimeRequestSummary["kind"] | undefined,
+  resolve: MessageResolver = m,
+) {
+  switch (kind) {
+    case "command":
+      return resolve(msg("Command approval"));
+    case "file-change":
+      return resolve(msg("File change approval"));
+    case "file-read":
+      return resolve(msg("File read approval"));
+    case "permission":
+      return resolve(msg("App permission approval"));
+    case "mcp-elicitation":
+      return `MCP · ${resolve(msg("App access request"))}`;
+    default:
+      return resolve(msg("Pending Approval"));
+  }
+}
+
+export function sidebarInboxRank(thread: SidebarThreadSummary, localVisit?: string) {
+  const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localVisit);
+  const status = resolveThreadListRowStatus({ ...thread, lastVisitedAt });
+  switch (status) {
+    case "approval":
+    case "input":
+    case "request":
+    case "failed":
+    case "limited":
+      return 0;
+    case "offline":
+    case "connecting":
+    case "reconnecting":
+      return 1;
+  }
+  if (thread.runningSubagentCount) return 1;
+  if (thread.hasActionableProposedPlan && !isThreadWorking(thread)) return 0;
+  if (status !== "ready") return 1;
+  if (hasUnseenCompletion({ latestRun: thread.latestRun, lastVisitedAt })) return 0;
+  const needsReview = visibleThreadPullRequests(thread.pullRequests).some(
+    ({ snapshot }) =>
+      snapshot?.state === "open" &&
+      (snapshot.checksState === "failing" ||
+        snapshot.reviewDecision === "changes-requested" ||
+        (!snapshot.isDraft && snapshot.reviewDecision === "review-required")),
+  );
+  if (needsReview) return 0;
+  return thread.latestRun?.status === "completed" ? 2 : 1;
 }
 
 export function resolveThreadLastVisitedAt(

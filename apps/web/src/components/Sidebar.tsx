@@ -218,6 +218,7 @@ import {
   resolveSidebarDropVerb,
   resolveSidebarReorderableThreadKeys,
   shouldCreateNewThreadInCurrentProject,
+  sidebarInboxRank,
   resolveScopedNewThreadProjectRef,
   shouldNavigateAfterThreadPark,
   sidebarListItemId,
@@ -255,6 +256,7 @@ import { titleRegenerationToast } from "./threadTitleRegenerationToast";
 import { copyThreadReference } from "../lib/copyThreadReference";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { blockConfirmationShortcut, isInsideKeybindingCapture } from "../shortcuts/dispatcher";
+import { CollapsibleSectionHeader } from "./ui/collapsible-section-header";
 import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
 import {
   joinableGroups,
@@ -404,6 +406,10 @@ const SETTLED_SHELF_EXPANDED_KEY = "t3code:sidebar:settled-expanded";
 const SNOOZED_SHELF_EXPANDED_KEY = "t3code:sidebar:snoozed-expanded";
 const WORKING_SHELF_EXPANDED_KEY = "t3code:sidebar:working-expanded";
 
+const INBOX_SECTIONS = ["attention", "active", "ready"] as const;
+type InboxSection = (typeof INBOX_SECTIONS)[number];
+const CollapsedInboxSections = Schema.Array(Schema.Literals(INBOX_SECTIONS));
+
 const inboxReturns = createInboxReturnTracker();
 
 type SidebarOptimisticDrop = {
@@ -469,6 +475,7 @@ function routeThreadOnly(
 
 // Separate hooks cache maps independently of later Sidebar hooks and preserve dnd-kit inputs.
 function useSidebarThreads(input: {
+  readonly draggedKey: string | undefined;
   readonly projectScopeKey: string | null;
   readonly scopedProjectKeys: ReadonlySet<string> | null;
   readonly serverConfigs: ReadonlyMap<EnvironmentId, EnvironmentServerConfig>;
@@ -493,6 +500,7 @@ function useSidebarThreads(input: {
     delegatedUnderParent,
     routeRowThreadKey,
     departingThreadKey,
+    draggedKey,
     folderGroups,
     keepEmptyFolders: keepEmpty,
   } = input;
@@ -519,7 +527,7 @@ function useSidebarThreads(input: {
   );
   const [workingShelfExpanded, setWorkingShelfExpanded] = useLocalStorage(
     WORKING_SHELF_EXPANDED_KEY,
-    false,
+    true,
     Schema.Boolean,
   );
   // Shared with the old per-project sidebar, so folders keep their open state.
@@ -550,8 +558,53 @@ function useSidebarThreads(input: {
     clockKey: `${nowMinute}:${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
 
-  const { pinnedThreads, activeThreads, workingThreads, snoozedThreads, settledThreads } =
-    partition;
+  const { pinnedThreads, workingThreads, snoozedThreads, settledThreads } = partition;
+  const visits = useUiStateStore((state) => state.threadLastVisitedAtById);
+  const grouped: EnvironmentThreadShell[] = [];
+  const inbox: [EnvironmentThreadShell[], EnvironmentThreadShell[], EnvironmentThreadShell[]] = [
+    [],
+    [],
+    [],
+  ];
+  const inboxRank = (thread: EnvironmentThreadShell) =>
+    sidebarInboxRank(thread, visits[threadShellKey(thread)]);
+  const inboxRanks = new Map<string, number>();
+  const [collapsedInbox, setCollapsedInbox] = useLocalStorage(
+    "kaicode:sidebar:collapsed-inbox",
+    [],
+    CollapsedInboxSections,
+  );
+  const inboxHeadings = new Map<string, { name: InboxSection; count: number }>();
+  const hiddenInboxKeys = new Set<string>();
+  if (workingShelfEnabled) {
+    for (const thread of partition.activeThreads) {
+      if (thread.group) grouped.push(thread);
+      else {
+        const rank = inboxRank(thread);
+        inbox[rank].push(thread);
+        inboxRanks.set(threadShellKey(thread), rank);
+      }
+    }
+    if (draggedKey && !inboxRanks.has(draggedKey)) {
+      const entering = partition.visibleThreads.find(
+        (thread) => threadShellKey(thread) === draggedKey,
+      );
+      if (entering) inboxRanks.set(draggedKey, inboxRank(entering));
+    }
+    for (const [rank, name] of INBOX_SECTIONS.entries()) {
+      const rows = inbox[rank]!;
+      if (!rows[0]) continue;
+      inboxHeadings.set(threadShellKey(rows[0]), { name, count: rows.length });
+      if (!collapsedInbox.includes(name)) continue;
+      for (const row of rows) {
+        const key = threadShellKey(row);
+        if (key !== routeRowThreadKey) hiddenInboxKeys.add(key);
+      }
+    }
+  }
+  const activeThreads = workingShelfEnabled
+    ? [...grouped, ...inbox.flat()]
+    : partition.activeThreads;
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const olderSettledShelf = useOlderSettledShelf({
     scopes: resolveOlderSettledScopes({
@@ -630,6 +683,15 @@ function useSidebarThreads(input: {
   }
   return {
     ...partition,
+    activeThreads,
+    inboxRanks,
+    inboxHeadings,
+    hiddenInboxKeys,
+    collapsedInbox,
+    toggleInbox: (name: InboxSection) =>
+      setCollapsedInbox((names) =>
+        names.includes(name) ? names.filter((item) => item !== name) : [...names, name],
+      ),
     threads,
     searchableThreads: [
       ...pinnedThreads,
@@ -667,7 +729,9 @@ function useSidebarThreads(input: {
     renderedSettledThreads,
     visibleSnoozedThreads,
     visibleWorkingThreads,
-    orderedThreadKeys: orderedThreads.map(threadShellKey),
+    orderedThreadKeys: orderedThreads
+      .map(threadShellKey)
+      .filter((key) => !hiddenInboxKeys.has(key)),
     threadByKey: new Map(orderedThreads.map((thread) => [threadShellKey(thread), thread] as const)),
     settledThreadKeys: new Set(settledThreads.map(threadShellKey)),
     snoozedThreadKeys: new Set(snoozedThreads.map(threadShellKey)),
@@ -712,7 +776,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     settlementEnvironmentIds: serverConfigs,
     workingShelfEnabled,
     sortActiveBySend,
-    isWorking: inboxObservation.isWorking,
+    isWorking: (thread) => !thread.pendingGuestMessageCount && inboxObservation.isWorking(thread),
     inboxReturnAt: inboxObservation.returnedAt,
     overrideThread:
       optimisticDrop === null
@@ -748,7 +812,10 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
                 ? "pinned"
                 : optimisticDrop.section === "settled"
                   ? "settled"
-                  : workingShelfEnabled && !grouped.group && isThreadWorking(projected)
+                  : workingShelfEnabled &&
+                      !grouped.group &&
+                      !grouped.pendingGuestMessageCount &&
+                      isThreadWorking(projected)
                     ? "working"
                     : "active";
             return {
@@ -1349,6 +1416,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     pinnedThreads,
     draggableThreadKeys,
     activeThreads,
+    inboxRanks,
+    inboxHeadings,
+    hiddenInboxKeys,
+    collapsedInbox,
+    toggleInbox,
     workingThreads,
     snoozedThreads,
     settledThreads,
@@ -1381,6 +1453,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     pinnedKeysById,
     activeKeysById,
   } = useSidebarThreads({
+    draggedKey: dragState?.activeKey,
     projectScopeKey,
     scopedProjectKeys,
     serverConfigs,
@@ -2390,6 +2463,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // Cache on both fields so layout-key changes trigger the effect even when animate is unchanged.
   const listMotionPass = { layoutKey: listMotionLayoutKey, animate: listMotionAnimate };
   const shelfLayoutKey = [
+    collapsedInbox.join(","),
     workingShelfExpanded,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -2406,7 +2480,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   }, [listMotionPass, shelfLayoutKey]);
   const handleThreadDragOver = (event: DragOverEvent) => {
     const target = event.over
-      ? resolveSidebarDropTarget(sidebarListItems, String(event.active.id), String(event.over.id))
+      ? resolveSidebarDropTarget(
+          sidebarListItems,
+          String(event.active.id),
+          String(event.over.id),
+          inboxRanks,
+        )
       : null;
     const targetSection = target?.section ?? null;
     const targetGroup = target?.group ?? null;
@@ -2438,7 +2517,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const dragActivationY = dragState?.activationY;
   // What dropping the dragged row on `overId` does. Null when the drop changes nothing.
   const planDrop = (activeKey: string, overId: string) => {
-    const target = resolveSidebarDropTarget(sidebarListItems, activeKey, overId);
+    const target = resolveSidebarDropTarget(sidebarListItems, activeKey, overId, inboxRanks);
     if (target === null) return null;
     const outline = groupOutlines.get(activeKey);
     if (outline) {
@@ -3769,6 +3848,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           navigationParent={
                             outline?.id ??
                             folderRow ??
+                            (section === "active" && inboxRanks.has(threadKey)
+                              ? `inbox:${inboxRanks.get(threadKey)}`
+                              : undefined) ??
                             (section === "working" || section === "snoozed" || section === "settled"
                               ? `shelf:${section}`
                               : undefined)
@@ -3870,6 +3952,31 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       />,
                     ];
                     for (const item of sidebarListItems) {
+                      if (item.kind === "thread" && item.section === "active") {
+                        const heading = inboxHeadings.get(item.key);
+                        if (heading) {
+                          const { name, count } = heading;
+                          items.push(
+                            <li key={`inbox-${name}`} className="mx-0.5">
+                              <CollapsibleSectionHeader
+                                data-sidebar-row={`inbox:${inboxRanks.get(item.key)}`}
+                                expanded={!collapsedInbox.includes(name)}
+                                onClick={() => toggleInbox(name)}
+                                accessory={
+                                  <span className="font-normal tabular-nums">{count}</span>
+                                }
+                              >
+                                {name === "attention"
+                                  ? gt`Needs you`
+                                  : name === "ready"
+                                    ? gt`Completed`
+                                    : gt({ context: "sidebar section" })`Active`}
+                              </CollapsibleSectionHeader>
+                            </li>,
+                          );
+                        }
+                        if (hiddenInboxKeys.has(item.key)) continue;
+                      }
                       if (item.kind === "group") {
                         const outline = groupOutlines.get(item.key);
                         if (!outline) continue;

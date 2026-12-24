@@ -1,6 +1,13 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { ORCHESTRATION_V2_WS_METHODS, ThreadId, WS_METHODS } from "@t3tools/contracts";
+import {
+  NodeId,
+  ProviderSessionId,
+  RuntimeRequestId,
+  ORCHESTRATION_V2_WS_METHODS,
+  ThreadId,
+  WS_METHODS,
+} from "@t3tools/contracts";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
@@ -10,6 +17,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser";
 
 import { AppRoot } from "~/AppRoot";
+import "~/index.css";
 // The route loads ChatView lazily, and its first transform (React Compiler over ~4k lines)
 // takes 6-11s; importing it here keeps that out of the test's timeout.
 import "~/components/ChatView";
@@ -26,8 +34,10 @@ import {
   answerRpc,
   dispatchedCommands,
   installFakeEnvironment,
+  isThreadSubscribed,
   rejectPendingCommand,
   threadWithHistory,
+  turnItemBase,
   type FakeDriver,
 } from "../../test/fakeEnvironment";
 import { act, render, stubGlobal } from "../../test/render";
@@ -110,6 +120,119 @@ vi.mock(import("~/rpc/requestLatencyState"), async (original) => ({
   ...(await original()),
   trackRpcRequestSent: () => {},
 }));
+
+it("offers a pending command once at the composer and answers only its request", async () => {
+  const thread = threadWithHistory("review", 1);
+  const nodeId = NodeId.make("node");
+  const requestId = RuntimeRequestId.make("approval");
+  const item = turnItemBase(thread.id, thread.runs[0]!.id, "command", 2);
+  const prompt = "vp test run";
+  const docs = threadWithHistory("docs", 1);
+  using _environment = installFakeEnvironment(
+    [
+      {
+        ...thread,
+        title: "Check the release candidate",
+        runs: [{ ...thread.runs[0]!, status: "waiting", completedAt: null }],
+        runtimeRequests: [
+          {
+            id: requestId,
+            nodeId,
+            providerTurnId: null,
+            nativeRequestRef: null,
+            kind: "command",
+            status: "pending",
+            responseCapability: {
+              type: "live",
+              providerSessionId: ProviderSessionId.make("session"),
+            },
+            createdAt: item.updatedAt,
+            resolvedAt: null,
+          },
+        ],
+        items: [
+          thread.items[0]!,
+          {
+            ...item,
+            status: "waiting",
+            completedAt: null,
+            nodeId,
+            type: "approval_request",
+            requestId,
+            requestKind: "command",
+            prompt,
+          },
+        ],
+      },
+      docs,
+      threadWithHistory("closed", 1),
+      threadWithHistory("new", 0),
+    ],
+    { acceptCommands: true },
+  );
+  await page.viewport(1440, 900);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${docs.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+  const needs = page.getByRole("button", { name: "Needs you 1" });
+  const active = page.getByRole("button", { name: "Active 1" });
+  const completed = page.getByRole("button", { name: "Completed 2" });
+  await userEvent.click(needs);
+  await expect.element(needs).toHaveAttribute("aria-expanded", "false");
+  await expect.element(page.getByText("Command approval", { exact: true })).not.toBeInTheDocument();
+  await userEvent.click(active);
+  await expect.element(page.getByText("Thread new", { exact: true })).not.toBeInTheDocument();
+  await userEvent.click(completed);
+  await expect.element(page.getByText("Thread closed", { exact: true })).not.toBeInTheDocument();
+  await expect
+    .element(page.getByTestId("sidebar-row-card").getByText("Thread docs", { exact: true }))
+    .toBeVisible();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(completed).toHaveAttribute("aria-expanded", "true");
+  await expect.element(active).toHaveAttribute("aria-expanded", "false");
+  await expect.element(needs).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(active);
+  await userEvent.click(needs);
+  await expect.element(page.getByText("Command approval", { exact: true })).toBeVisible();
+  await vi.waitFor(() => expect(isThreadSubscribed(docs.id)).toBe(true));
+  expect(isThreadSubscribed(thread.id)).toBe(false);
+  await userEvent.click(page.getByText("Check the release candidate", { exact: true }).first());
+  const approve = page.getByRole("button", { name: "Approve", exact: true });
+  await expect.element(approve).toBeEnabled();
+  await expect.element(page.getByText("Thinking", { exact: true })).not.toBeInTheDocument();
+  expect(approve.element().closest("[data-chat-composer-stack]")?.textContent).toContain(prompt);
+  expect(document.querySelector("[data-thread-item]")?.textContent).not.toContain(prompt);
+  const timeline = document.querySelector<HTMLElement>("[data-timeline-root]")!;
+  await router.navigate({ to: "/settings/general" });
+  await expect.element(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  expect(timeline.getBoundingClientRect().width).toBeGreaterThan(0);
+  expect(getComputedStyle(timeline.closest("main")!).isolation).toBe("isolate");
+  await page.viewport(390, 844);
+  const search = page.getByRole("button", { name: "Search settings" });
+  await expect.element(search).toBeVisible();
+  await userEvent.click(search);
+  await expect.element(page.getByRole("combobox", { name: "Search settings" })).toBeVisible();
+  await page.viewport(1440, 900);
+  await userEvent.click(page.getByText("Thread docs", { exact: true }).first());
+  await expect.element(page.getByRole("dialog", { name: "Settings" })).not.toBeInTheDocument();
+  await userEvent.click(page.getByText("Check the release candidate", { exact: true }).first());
+  await expect.element(approve).toBeEnabled();
+  await userEvent.click(approve);
+  await vi.waitFor(() =>
+    expect(
+      dispatchedCommands().filter((command) => command.type === "runtime-request.respond"),
+    ).toEqual([expect.objectContaining({ threadId: thread.id, requestId, decision: "accept" })]),
+  );
+});
 
 it("a new draft does not load its reserved thread before the server lists it", async () => {
   using _environment = installFakeEnvironment([]);
@@ -868,6 +991,23 @@ it("opening the right panel keeps the chat on screen", async () => {
   });
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();
 
+  const controlPositions = () =>
+    ["Toggle thread details panel", "Toggle terminal drawer", "Toggle right panel"].map((name) => {
+      const { x, y } = page
+        .getByRole("button", { name, exact: true })
+        .element()
+        .getBoundingClientRect();
+      return [x, y];
+    });
+  const panelToggle = page.getByRole("button", { name: "Toggle right panel", exact: true });
+  // Only descendants can opt out of Electron's draggable title bar while the panel is closed.
+  const headerControls = () =>
+    document.querySelectorAll("[data-chat-header] [data-panel-layout-controls] button");
+  expect(headerControls()).toHaveLength(3);
+  const closedPositions = controlPositions();
+  await userEvent.click(panelToggle);
+  await expect.element(page.getByText("Open a surface", { exact: true })).toBeVisible();
+  expect(controlPositions()).toEqual(closedPositions);
   act(() => useRightPanelStore.getState().open(scopeThreadRef(ENVIRONMENT_ID, thread.id), "diff"));
 
   // The chat once rendered forever here, and the app's error screen replaced both.
@@ -875,6 +1015,13 @@ it("opening the right panel keeps the chat on screen", async () => {
     expect(document.querySelector("[data-active-tab='true']")).toHaveTextContent("Diff"),
   );
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+  expect(controlPositions()).toEqual(closedPositions);
+  await userEvent.click(panelToggle);
+  await expect
+    .element(page.getByRole("button", { name: "Maximize panel" }))
+    .not.toBeInTheDocument();
+  await vi.waitFor(() => expect(headerControls()).toHaveLength(3));
+  expect(controlPositions()).toEqual(closedPositions);
 });
 
 it("leaves a deleted thread's link when the environment has no other threads", async () => {
