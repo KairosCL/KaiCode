@@ -13,4 +13,8 @@ if [[ -z "$version" ]]; then
   echo "::error::No stable T3 Code release tag is reachable from the candidate." >&2
   exit 1
 fi
-echo "$version-kaicode.g${GITHUB_SHA:0:12}"
+candidate="$version-kaicode.g${GITHUB_SHA:0:12}"
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  printf 'KaiCode version: `%s` · Run ID: `%s`\n' "$candidate" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+fi
+echo "$candidate"
