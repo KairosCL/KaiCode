@@ -43,7 +43,7 @@ If a turn fails because its workspace folder is missing, T3 pauses sending and s
 
 The **Working** section groups unpinned threads that are running or waiting on subagents, watched PRs or monitors. Change this under **Settings → General → Working section** on each device.
 
-On web and desktop, **Working** starts expanded. **Needs you** lists requests, unread results, failures and pending reviews. The label below a thread's title distinguishes commands, file reads, file changes, app permissions and MCP requests. Open the thread to review the full request above the composer. After you read a result, the thread moves to **Completed** unless it still needs your attention. Click **Needs you**, **Active** or **Completed** to fold each section independently. The open thread stays visible. Each device remembers which sections you folded. Pinned threads and groups keep their place. Turn off **Working section** to arrange all active threads together.
+On web and desktop, **Needs you** sits below the main thread list and above **Working**. It lists requests, unread results, failures and pending reviews. The label below a thread's title distinguishes commands, file reads, file changes, app permissions and MCP requests. Open the thread to review the full request above the composer. After you read a result, the thread returns to the main list unless it still needs your attention. Click **Needs you** to fold or expand it. The open thread stays visible. Each device remembers your choice. **Working** starts expanded. Pinned threads and groups keep their place. Turn off **Working section** to arrange all active threads together.
 
 ### Thread groups (beta)
 

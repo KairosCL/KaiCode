@@ -1044,7 +1044,7 @@ export function sidebarApprovalLabel(
   }
 }
 
-export function sidebarInboxRank(thread: SidebarThreadSummary, localVisit?: string) {
+export function sidebarNeedsAttention(thread: SidebarThreadSummary, localVisit?: string) {
   const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localVisit);
   const status = resolveThreadListRowStatus({ ...thread, lastVisitedAt });
   switch (status) {
@@ -1053,25 +1053,23 @@ export function sidebarInboxRank(thread: SidebarThreadSummary, localVisit?: stri
     case "request":
     case "failed":
     case "limited":
-      return 0;
+      return true;
     case "offline":
     case "connecting":
     case "reconnecting":
-      return 1;
+      return false;
   }
-  if (thread.runningSubagentCount) return 1;
-  if (thread.hasActionableProposedPlan && !isThreadWorking(thread)) return 0;
-  if (status !== "ready") return 1;
-  if (hasUnseenCompletion({ latestRun: thread.latestRun, lastVisitedAt })) return 0;
-  const needsReview = visibleThreadPullRequests(thread.pullRequests).some(
+  if (thread.runningSubagentCount) return false;
+  if (thread.hasActionableProposedPlan && !isThreadWorking(thread)) return true;
+  if (status !== "ready") return false;
+  if (hasUnseenCompletion({ latestRun: thread.latestRun, lastVisitedAt })) return true;
+  return visibleThreadPullRequests(thread.pullRequests).some(
     ({ snapshot }) =>
       snapshot?.state === "open" &&
       (snapshot.checksState === "failing" ||
         snapshot.reviewDecision === "changes-requested" ||
         (!snapshot.isDraft && snapshot.reviewDecision === "review-required")),
   );
-  if (needsReview) return 0;
-  return thread.latestRun?.status === "completed" ? 2 : 1;
 }
 
 export function resolveThreadLastVisitedAt(

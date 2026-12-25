@@ -82,14 +82,14 @@ describe("sidebar collision detection", () => {
       divider,
       thread("a", "active"),
       thread("b", "active"),
-      thread("done", "active"),
+      thread("needs", "active"),
       settledHeader,
     ];
     const ranks = new Map([
       ["pin", 0],
       ["a", 0],
       ["b", 0],
-      ["done", 2],
+      ["needs", 1],
     ]);
     expect(resolveSidebarDropTarget(items, "pin", "a", ranks)?.bounds).toEqual({
       before: "a",
@@ -100,10 +100,10 @@ describe("sidebar collision detection", () => {
       after: null,
     });
     // A single section keeps the normal reorder planner, which can split tied keys.
-    const sameRank = new Map(ranks).set("done", 0);
+    const sameRank = new Map(ranks).set("needs", 0);
     expect(resolveSidebarDropTarget(items, "a", "b", sameRank)).not.toHaveProperty("bounds");
-    expect(resolveSidebarDropTarget(items, "a", "done", ranks)).toBeNull();
-    expect(resolveSidebarDropTarget(items, "done", "b", ranks)).toBeNull();
+    expect(resolveSidebarDropTarget(items, "a", "needs", ranks)).toBeNull();
+    expect(resolveSidebarDropTarget(items, "needs", "b", ranks)).toBeNull();
     expect(
       resolveSidebarDropTarget(items, "a", sidebarMarkerId("pinned-header"), ranks)?.section,
     ).toBe("pinned");

@@ -19,7 +19,7 @@ import {
   getFallbackThreadIdAfterDelete,
   pinOrderKeyBetween,
   sidebarApprovalLabel,
-  sidebarInboxRank,
+  sidebarNeedsAttention,
   resolveSidebarSweepKeys,
   resolveThreadStatusPill,
   resolveSidebarDropTarget,
@@ -124,20 +124,22 @@ it("distinguishes approval types from the thread summary alone", () => {
   expect(sidebarApprovalLabel(undefined)).toBe("Pending Approval");
 });
 
-describe("sidebarInboxRank", () => {
-  it("lifts unread results until visited, respecting server and local visits", () => {
+describe("sidebarNeedsAttention", () => {
+  it("returns read results to the main list, respecting server and local visits", () => {
     const before = "2026-03-09T10:01:00.000Z";
     const latestRun = makeLatestRun();
     const done = makeThreadFixture({ latestRun, runtime: null });
     const unread = { ...done, lastVisitedAt: before };
-    expect(sidebarInboxRank(unread)).toBe(0);
-    expect(sidebarInboxRank({ ...done, lastVisitedAt: latestRun.completedAt }, before)).toBe(2);
-    expect(sidebarInboxRank(done, before)).toBe(0);
-    expect(sidebarInboxRank({ ...done, lastVisitedAt: null }, before)).toBe(2);
-    expect(sidebarInboxRank({ ...unread, runningSubagentCount: 1 })).toBe(1);
+    expect(sidebarNeedsAttention(unread)).toBe(true);
+    expect(sidebarNeedsAttention({ ...done, lastVisitedAt: latestRun.completedAt }, before)).toBe(
+      false,
+    );
+    expect(sidebarNeedsAttention(done, before)).toBe(true);
+    expect(sidebarNeedsAttention({ ...done, lastVisitedAt: null }, before)).toBe(false);
+    expect(sidebarNeedsAttention({ ...unread, runningSubagentCount: 1 })).toBe(false);
   });
 
-  it("keeps human requests above ongoing work, even when the thread also has a failed check", () => {
+  it("flags human requests during ongoing work and open PRs with failing checks", () => {
     const now = "2026-01-01T13:00:00.000Z";
     const thread = makeThreadFixture({
       latestRun: makeLatestRun(),
@@ -166,12 +168,12 @@ describe("sidebarInboxRank", () => {
     });
     const running = { ...thread, runningSubagentCount: 1 };
     const done = { ...thread, pullRequests: [] };
-    expect(sidebarInboxRank({ ...running, pendingGuestMessageCount: 1 })).toBe(0);
-    expect(sidebarInboxRank({ ...running, pendingSubagentRequest: "user_input" })).toBe(0);
-    expect(sidebarInboxRank(running)).toBe(1);
-    expect(sidebarInboxRank(thread)).toBe(0);
-    expect(sidebarInboxRank(done)).toBe(2);
-    expect(sidebarInboxRank({ ...done, hasActionableProposedPlan: true })).toBe(0);
+    expect(sidebarNeedsAttention({ ...running, pendingGuestMessageCount: 1 })).toBe(true);
+    expect(sidebarNeedsAttention({ ...running, pendingSubagentRequest: "user_input" })).toBe(true);
+    expect(sidebarNeedsAttention(running)).toBe(false);
+    expect(sidebarNeedsAttention(thread)).toBe(true);
+    expect(sidebarNeedsAttention(done)).toBe(false);
+    expect(sidebarNeedsAttention({ ...done, hasActionableProposedPlan: true })).toBe(true);
   });
 });
 

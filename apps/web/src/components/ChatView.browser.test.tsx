@@ -127,6 +127,7 @@ it("offers a pending command once at the composer and answers only its request",
   const requestId = RuntimeRequestId.make("approval");
   const item = turnItemBase(thread.id, thread.runs[0]!.id, "command", 2);
   const prompt = "vp test run";
+  localStorage.setItem("kaicode:sidebar:collapsed-inbox", '["active","ready"]');
   const docs = threadWithHistory("docs", 1);
   using _environment = installFakeEnvironment(
     [
@@ -190,24 +191,22 @@ it("offers a pending command once at the composer and answers only its request",
     },
   );
   const needs = page.getByRole("button", { name: "Needs you 1" });
-  const active = page.getByRole("button", { name: "Active 1" });
-  const completed = page.getByRole("button", { name: "Completed 2" });
+  await expect.element(needs).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: /^(Active|Completed) [0-9]+$/ }))
+    .not.toBeInTheDocument();
   await userEvent.click(needs);
   await expect.element(needs).toHaveAttribute("aria-expanded", "false");
   await expect.element(page.getByText("Command approval", { exact: true })).not.toBeInTheDocument();
-  await userEvent.click(active);
-  await expect.element(page.getByText("Thread new", { exact: true })).not.toBeInTheDocument();
-  await userEvent.click(completed);
-  await expect.element(page.getByText("Thread closed", { exact: true })).not.toBeInTheDocument();
-  await expect
-    .element(page.getByTestId("sidebar-row-card").getByText("Thread docs", { exact: true }))
-    .toBeVisible();
+  for (const title of ["Thread docs", "Thread new", "Thread closed"]) {
+    const row = page.getByTestId("sidebar-row-card").getByText(title, { exact: true });
+    await expect.element(row).toBeVisible();
+    expect(row.element().getBoundingClientRect().top).toBeLessThan(
+      needs.element().getBoundingClientRect().top,
+    );
+  }
   await userEvent.keyboard("{ArrowRight}");
-  await expect.element(completed).toHaveAttribute("aria-expanded", "true");
-  await expect.element(active).toHaveAttribute("aria-expanded", "false");
-  await expect.element(needs).toHaveAttribute("aria-expanded", "false");
-  await userEvent.click(active);
-  await userEvent.click(needs);
+  await expect.element(needs).toHaveAttribute("aria-expanded", "true");
   await expect.element(page.getByText("Command approval", { exact: true })).toBeVisible();
   await vi.waitFor(() => expect(isThreadSubscribed(docs.id)).toBe(true));
   expect(isThreadSubscribed(thread.id)).toBe(false);
