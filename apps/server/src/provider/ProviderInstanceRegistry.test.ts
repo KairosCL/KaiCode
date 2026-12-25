@@ -803,7 +803,7 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
     });
 
   it.live.skipIf(windowsHost)(
-    "reads Claude's sign-in for its organization and reset credits only once usage access is allowed",
+    "reads Claude's organization only once usage access is allowed, and never its reset credits",
     () =>
       Effect.gen(function* () {
         const { registry, mutator, instanceId, entry, usageReads } =
@@ -826,28 +826,10 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
         // Granting access keeps the running instance, so its sessions survive.
         expect(yield* registry.getInstance(instanceId)).toBe(instance);
         const after = yield* instance!.snapshot.refresh;
-        expect(after.usageLimits?.resetCredits?.nextCreditId).toBe("grant_a");
+        expect(after.usageLimits?.resetCredits).toBeUndefined();
         expect(after.auth.workspaceId).toBe("fake-org");
+        expect(usageReads()).toBe(0);
       }).pipe(Effect.provideService(HostProcess.Platform, "linux"), Effect.provide(layerTest)),
-  );
-
-  it.live.skipIf(windowsHost)("refreshes Claude usage after redeeming a reset", () =>
-    Effect.gen(function* () {
-      const { registry, instanceId } = yield* makeClaudeResetRegistry("allowed");
-      const instance = yield* registry.getInstance(instanceId);
-      expect(instance).toBeDefined();
-      const before = yield* instance!.snapshot.refresh;
-      expect(before.usageLimits?.windows[0]?.usedPercent).toBe(100);
-      expect(before.usageLimits?.resetCredits?.nextCreditId).toBe("grant_a");
-      const outcome = yield* instance!.consumeResetCredit!(undefined).pipe(Effect.result);
-      const after = yield* instance!.snapshot.getSnapshot;
-      expect(outcome).toMatchObject({ _tag: "Success", success: "reset" });
-      expect(after.usageLimits?.windows[0]?.usedPercent).toBe(0);
-    }).pipe(
-      // macOS logins live in the Keychain, where resets are never read.
-      Effect.provideService(HostProcess.Platform, "linux"),
-      Effect.provide(layerTest),
-    ),
   );
 
   const makeClaudeCacheFixture = Effect.fnUntraced(function* (
