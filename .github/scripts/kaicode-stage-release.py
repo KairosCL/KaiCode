@@ -53,7 +53,7 @@ def select_assets(run, head, artifacts, version):
     if (not outputs or run["event"] != "pull_request" or run["conclusion"] != "success"
             or run["head_repository"]["full_name"] != REPO or run["head_sha"] != head):
         raise ValueError("Expected a successful KaiCode build for the merged PR head")
-    if len(artifacts) != len(outputs) or {a["name"] for a in artifacts} != set(outputs):
+    if len(artifacts) != 1 or artifacts[0]["name"] not in outputs:
         raise ValueError("Missing, duplicated or unexpected build artifact")
     if any(a["expired"] or not re.fullmatch(r"sha256:[0-9a-f]{64}", a.get("digest") or "")
            for a in artifacts):
@@ -80,8 +80,8 @@ def unpack(stream, digest, destination):
 def main(directory):
     version = os.environ["VERSION"]
     runs = [value.strip() for value in os.environ["BUILD_RUNS"].split(",")]
-    if not 1 <= len(runs) <= 3 or not all(re.fullmatch(r"[1-9][0-9]{0,19}", i) for i in runs):
-        raise ValueError("Specify one to three comma-separated workflow run IDs")
+    if not 1 <= len(runs) <= 4 or not all(re.fullmatch(r"[1-9][0-9]{0,19}", i) for i in runs):
+        raise ValueError("Specify one to four comma-separated workflow run IDs")
     target = api("commits/kaicode")
     if target["sha"] != os.environ["GITHUB_SHA"]:
         raise ValueError("kaicode moved after dispatch")

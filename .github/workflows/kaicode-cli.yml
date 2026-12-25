@@ -10,23 +10,13 @@ permissions:
 
 jobs:
   cli:
-    if: github.event.label.name == 'build:cli'
-    name: CLI on ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-24.04
-            platform: linux
-            target: linux-x64
-          - runner: blacksmith-6vcpu-macos-26
-            platform: mac
-            target: darwin-arm64
-    runs-on: ${{ matrix.runner }}
+    # Separate labels, so a Linux build does not spend paid Blacksmith minutes on a Mac.
+    if: github.event.label.name == 'build:cli-linux' || github.event.label.name == 'build:cli-mac'
+    runs-on: ${{ github.event.label.name == 'build:cli-mac' && 'blacksmith-6vcpu-macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 60
     env:
-      CLI_PLATFORM: ${{ matrix.platform }}
-      CLI_TARGET: ${{ matrix.target }}
+      CLI_PLATFORM: ${{ github.event.label.name == 'build:cli-mac' && 'mac' || 'linux' }}
+      CLI_TARGET: ${{ github.event.label.name == 'build:cli-mac' && 'darwin-arm64' || 'linux-x64' }}
       DO_NOT_TRACK: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -47,7 +37,13 @@ jobs:
 
       - uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --frozen-lockfile --filter @t3tools/monorepo --filter @t3tools/scripts... --filter t3... --filter @t3tools/web...
+          install-args: >-
+            --frozen-lockfile --filter @t3tools/monorepo --filter @t3tools/scripts... --filter t3... --filter @t3tools/web...
+            ${{ runner.os == 'macOS' && '--filter @t3tools/desktop...' || '' }}
+
+      # KaiCode CI covers Linux on every PR.
+      - uses: ./.github/actions/check-kaicode-privacy
+        if: runner.os == 'macOS'
 
       - name: Identify the candidate
         shell: bash
@@ -77,7 +73,7 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: KaiCode-cli-${{ matrix.target }}
+          name: KaiCode-cli-${{ env.CLI_TARGET }}
           path: release-cli/*.tar.gz
           if-no-files-found: error
           compression-level: 0

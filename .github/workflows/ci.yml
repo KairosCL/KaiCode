@@ -1,12 +1,10 @@
 name: CI
 
 on:
-  # KaiCode patch PRs have their own GitHub-hosted Linux and macOS checks.
-  pull_request:
-    branches-ignore: [kaicode]
+  # KaiCode PRs run kaicode-ci.yml on GitHub-hosted Linux. This suite uses paid Blacksmith
+  # runners, so it starts only on request.
   push:
     branches:
-      - main
       # Request the full Blacksmith suite, including macOS, for the checked-out commit.
       # git push origin HEAD:refs/heads/ci/full/$(git rev-parse --short HEAD)
       - "ci/full/**"
