@@ -51,14 +51,15 @@ class ReleaseTests(unittest.TestCase):
             {"name": f"KaiCode-cli-{platform}", "expired": False, "digest": "sha256:" + "a" * 64}
             for platform in ("linux-x64", "darwin-arm64")
         ]
-        self.assertEqual(len(stage.select_assets(run, "head", assets, VERSION)), 2)
+        for asset in assets:
+            self.assertEqual(len(stage.select_assets(run, "head", [asset], VERSION)), 1)
         for change in [
             {"head_repository": {"full_name": "other/fork"}}, {"event": "push"},
             {"head_sha": "other"}, {"conclusion": "failure"}, {"path": "other.yml"},
         ]:
             with self.assertRaises(ValueError):
-                stage.select_assets(run | change, "head", assets, VERSION)
-        for invalid in [assets[:1], assets * 2, [assets[0], assets[1] | {"expired": True}]]:
+                stage.select_assets(run | change, "head", assets[:1], VERSION)
+        for invalid in [[], assets, [assets[0] | {"name": "other"}], [assets[0] | {"expired": True}]]:
             with self.assertRaises(ValueError):
                 stage.select_assets(run, "head", invalid, VERSION)
 
