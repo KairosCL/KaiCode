@@ -10,7 +10,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
-import type { DesktopBridge } from "@t3tools/contracts";
+import type { DesktopBridge } from "@t3tools/contracts/ipc";
 import { chromium, type Browser } from "playwright-core";
 
 // A snapshot from an older build on purpose: the packaged server must migrate it forward, as it
@@ -108,6 +108,7 @@ try {
     delete env.GITHUB_ACTIONS;
     delete env.DO_NOT_TRACK;
     delete env.T3CODE_TELEMETRY_ENABLED;
+    delete env.T3CODE_TELEMETRY_TIER;
     delete env.T3CODE_DISABLE_AUTO_UPDATE;
     env.T3CODE_TELEMETRY_HOST = `http://127.0.0.1:${address.port}`;
     env.T3CODE_TELEMETRY_FLUSH_BATCH_SIZE = "1";
@@ -194,7 +195,6 @@ try {
   }
   process.exitCode = 1;
 } finally {
-  await browser?.close().catch(() => {});
   if (child?.pid !== undefined && child.exitCode === null && child.signalCode === null) {
     // Let the app quit cleanly, but a hung app never does; kill it so the job does not wait.
     const exited = new Promise((resolve) => child?.once("exit", resolve));
@@ -207,6 +207,8 @@ try {
     console.error(`Unexpected analytics requests without consent: ${requests}.`);
     process.exitCode = 1;
   }
+  // Closing while the app still runs can wait 30s for a reply that never comes.
+  await browser?.close().catch(() => {});
   NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 }
 if (!process.exitCode) {
