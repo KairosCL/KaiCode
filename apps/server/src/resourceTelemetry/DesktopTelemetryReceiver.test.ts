@@ -37,6 +37,7 @@ describe("DesktopTelemetryReceiver", () => {
         type: "shellEnvironment",
         platform: "darwin",
         discovered: true,
+        profileKnown: true,
         environment: { NODE_EXTRA_CA_CERTS: certificatePath },
       } as const;
       const fingerprints = (certificates: ReadonlyArray<string>) =>
@@ -104,6 +105,7 @@ describe("DesktopTelemetryReceiver", () => {
           type: "shellEnvironment",
           platform: "darwin",
           discovered: true,
+          profileKnown: true,
           environment: { T3CODE_TELEMETRY_ENABLED: value },
         });
       expect(allowedFor(env, undefined)).toBe(false);
@@ -119,11 +121,13 @@ describe("DesktopTelemetryReceiver", () => {
   );
 
   it.effect.each([
-    { platform: "darwin", discovered: true, applied: true, pending: false },
-    { platform: "darwin", discovered: false, applied: true, pending: true },
+    { platform: "darwin", discovered: true, profileKnown: true, applied: true, pending: false },
+    // A fallback shell's PATH does not rule out an opt-out in the user's own profile.
+    { platform: "darwin", discovered: true, profileKnown: false, applied: true, pending: true },
+    { platform: "darwin", discovered: false, profileKnown: false, applied: true, pending: true },
   ])(
-    "applies platform=$platform discovered=$discovered with pending=$pending",
-    ({ platform, discovered, applied, pending }) =>
+    "applies platform=$platform discovered=$discovered profileKnown=$profileKnown with pending=$pending",
+    ({ platform, discovered, profileKnown, applied, pending }) =>
       Effect.gen(function* () {
         const environment: NodeJS.ProcessEnv = {
           PATH: "/old/bin",
@@ -139,6 +143,7 @@ describe("DesktopTelemetryReceiver", () => {
           type: "shellEnvironment",
           platform,
           discovered,
+          profileKnown,
           environment: { PATH: "/fresh/bin", JAVA_HOME: null },
         });
         expect(environment).toEqual({

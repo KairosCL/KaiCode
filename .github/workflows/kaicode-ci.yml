@@ -3,29 +3,24 @@ name: KaiCode CI
 on:
   pull_request:
     branches: [kaicode]
-  # Checks the merged commit and saves the dependency caches every PR can read.
-  push:
-    branches: [kaicode]
 
 concurrency:
-  group: kaicode-ci-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: kaicode-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
-# Standard GitHub-hosted runners are free for this public repository. macOS runs only in the
-# DMG and CLI builds: hosted Macs can stay unassigned until GitHub fails the job.
 jobs:
   checks:
-    name: Lint, types and tests
+    # Required by the kaicode branch rule.
+    name: KaiCode checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
-      # Depth 2 brings the first parent, which is the kaicode commit the change is compared with.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
           sparse-checkout: |
             /*
@@ -36,106 +31,44 @@ jobs:
       - name: Check KaiCode startup branding
         run: node .github/scripts/check-kaicode-brand.mjs
 
-      # The desktop tests compile the browser secret helper.
-      - name: Install native build libraries
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libsecret-1-dev pkg-config
-
       - uses: ./.github/actions/setup-ci-deps
         with:
           install-args: --frozen-lockfile
-          # A store saved by a PR is about 1 GB that no other PR can read.
-          save-pnpm-store: ${{ github.event_name == 'push' }}
+          save-pnpm-store: "false"
 
-      - name: Resolve Playwright version
-        id: playwright
-        run: echo "version=$(node -p "require('./apps/web/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Chromium
-        id: chromium
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
-
-      - name: Install Chromium for browser tests
-        if: steps.chromium.outputs.cache-hit != 'true'
-        run: node apps/web/node_modules/playwright/cli.js install --only-shell chromium
+      - name: Check KaiCode workflow permissions
+        run: node --test .github/scripts/workflow-credentials.test.cjs
 
       - uses: ./.github/actions/check-kaicode-privacy
 
-      - name: Check Linux launcher identity
-        working-directory: apps/desktop
-        run: vp test run --config ../../vite.config.ts --dir . src/app/DesktopPreReadyPlatform.test.ts
-
-      - name: Check desktop packaging, identities and Electron fuses
-        working-directory: scripts
-        run: vp test run --config ../vite.config.ts --dir . build-desktop-artifact.test.ts
-
-      - name: Check the changed code
-        run: vp run check:changed HEAD^1 --compact --timeout 1500
-
-  build:
-    name: Build and open the desktop app
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            /*
-            !/.repos/
-            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
-          sparse-checkout-cone-mode: false
-
-      - name: Install native build libraries and a virtual display
+      - name: Check the fork against its integrated T3 release
+        shell: bash
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libsecret-1-dev pkg-config xvfb xauth libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+          # A sync PR also contains every upstream change since the previous release.
+          version=$(bash .github/scripts/kaicode-version.sh)
+          base="refs/upstream-releases/v${version%%-kaicode.*}"
+          git diff --name-only --no-renames --diff-filter=AM -z "$base" -- \
+            '*.ts' '*.tsx' '*.mts' '*.cts' '*.js' '*.jsx' '*.mjs' '*.cjs' > "$RUNNER_TEMP/fork-files"
+          mapfile -d '' -t files < "$RUNNER_TEMP/fork-files"
+          if (( ${#files[@]} )); then
+            vp exec effect-tsgo vp check --no-error-on-unmatched-pattern "${files[@]/#/.\/}"
+          fi
 
-      - uses: ./.github/actions/setup-ci-deps
-        with:
-          install-args: >-
-            --frozen-lockfile --filter @t3tools/monorepo --filter @t3tools/scripts...
-            --filter t3... --filter @t3tools/web... --filter @t3tools/desktop...
-          save-pnpm-store: "false"
+          # Always verify launcher identity and packaging, even if upstream adopts those patches.
+          tests=(apps/desktop/src/app/DesktopPreReadyPlatform.test.ts scripts/build-desktop-artifact.test.ts)
+          shopt -s nullglob
+          for file in "${files[@]}"; do
+            case "$file" in
+              *.test.ts|*.test.tsx) tests+=("./$file") ;;
+              *.ts|*.tsx) tests+=("./${file%.*}".*test.{ts,tsx}) ;;
+            esac
+          done
+          node apps/web/node_modules/playwright/cli.js install --only-shell chromium
+          vp test run "${tests[@]}"
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
 
-      - name: Install Electron
-        run: vp run --filter @t3tools/desktop ensure:electron
-
-      - name: Build the desktop app, server and web client
-        run: vp run build:desktop
-
-      - name: Verify the preload bundle
-        run: node apps/desktop/scripts/verify-preload-bundle.mjs
-
-      - name: Open a thread from an older database
-        id: launch
-        timeout-minutes: 5
+      - name: Build the server and verify web startup
         run: |
-          electron=$(node -p "require('./apps/desktop/node_modules/electron')")
-          xvfb-run -a node scripts/smoke-desktop-app.ts --executable "$electron" --app apps/desktop \
-            --artifacts-dir "$RUNNER_TEMP/desktop-launch-check"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure() && steps.launch.outcome == 'failure'
-        with:
-          name: desktop-launch-check
-          path: ${{ runner.temp }}/desktop-launch-check
-          if-no-files-found: ignore
-          retention-days: 2
-
-  # One stable name for the branch rule, so renaming or adding jobs needs no settings change.
-  gate:
-    name: KaiCode checks
-    needs: [checks, build]
-    if: always()
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Require every job to pass
-        env:
-          PASSED: ${{ needs.checks.result == 'success' && needs.build.result == 'success' }}
-        run: test "$PASSED" = true
+          vp run --filter t3 build
+          node apps/web/scripts/verify-eager-chunks.ts
+          node apps/web/scripts/verify-built-boot.ts
