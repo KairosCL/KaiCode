@@ -1,4 +1,6 @@
-# Release Runbook
+# Upstream T3 Code release runbook
+
+KaiCode builds its CLI, AppImage and DMG on request with PR labels. For a draft, use [KaiCode release draft](../../.github/workflows/kaicode-release.yml) with the verified run IDs. The steps below describe the original T3 Code repository.
 
 Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
 

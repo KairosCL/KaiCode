@@ -26,7 +26,7 @@ seed. A benchmark imports shared code from `core`, never from another benchmark.
 Payload budgets are enforced in
 [`transferBudgetV2.integration.test.ts`](../../apps/server/benchmarks/transferBudgetV2.integration.test.ts)
 (whose opt-in objects are typed `Required` against contracts so new client opt-ins must be tested)
-and reported on PRs by `TransferBudgetReport.integration.ts`. Broad bidirectional (RX + TX) wire
+and measured by `TransferBudgetReport.integration.ts`. Broad bidirectional (RX + TX) wire
 transfer across real HTTP, SSE, and WebSocket handlers (in both `remote` compressed and
 `uncompressed` modes) is enforced in
 [`wireTransferBenchmark.integration.test.ts`](../../apps/server/benchmarks/wireTransferBenchmark.integration.test.ts),
@@ -34,8 +34,7 @@ and client-side subscription, prefetch, Ack, and refetch efficiency is enforced 
 [`wireEfficiency.test.ts`](../../packages/client-runtime/benchmarks/wireEfficiency.test.ts). Run
 `vp run report:wire run --out <path>` and `vp run report:wire compare <before> <after>` locally
 whenever changing wire schemas, RPC streaming, compression, config/settings/shell sync, or client
-query/subscription wiring; CI publishes all three measurements in the single PR comment managed by
-[`thread-transfer-report.yml`](../../.github/workflows/thread-transfer-report.yml).
+query/subscription wiring. KaiCode runs these reports locally.
 
 Core wire invariants:
 
