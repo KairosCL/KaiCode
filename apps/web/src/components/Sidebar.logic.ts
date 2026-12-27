@@ -3,16 +3,22 @@ import {
   resolveThreadConnectionStatus,
   resolveThreadWorkingStartedAt,
 } from "@t3tools/client-runtime/state/models";
+import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
+import type { OrchestrationV2PendingRuntimeRequestSummary } from "@t3tools/contracts/orchestrationV2";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import { type ThreadListSection } from "@t3tools/client-runtime/state/thread-list";
 import {
   hasUnseenCompletion,
+  resolveThreadListRowStatus,
   resolveThreadListStatus,
   type ThreadListStatusInput,
   waitsOnlyOnUserAction,
 } from "@t3tools/client-runtime/state/thread-status";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
-import { threadPullRequestSearchTerms } from "@t3tools/shared/threadPullRequests";
+import {
+  threadPullRequestSearchTerms,
+  visibleThreadPullRequests,
+} from "@t3tools/shared/threadPullRequests";
 import * as React from "react";
 import { type M, mSource, msg } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
@@ -294,6 +300,8 @@ export function resolveSidebarDropTarget(
   items: readonly SidebarListItem[],
   activeKey: string,
   overId: string,
+  inboxRanks?: ReadonlyMap<string, number>,
+  enteringRank?: number,
 ): SidebarDropTarget | null {
   const activeIndex = items.findIndex((item) => sidebarListItemId(item) === activeKey);
   const overIndex = items.findIndex((item) => sidebarListItemId(item) === overId);
@@ -410,6 +418,37 @@ export function resolveSidebarDropTarget(
       : undefined;
   let top = at;
   if (joins) while (inGroup(moved[top - 1], group)) top -= 1;
+  // A manual move must never rewrite a different status section's order keys.
+  let bounds: SidebarDropTarget["bounds"];
+  const rank =
+    section === "active" && group === null
+      ? (inboxRanks?.get(activeKey) ?? enteringRank)
+      : undefined;
+  if (
+    rank !== undefined &&
+    (listsGroup || activeOrder.some((key) => key !== activeKey && inboxRanks?.get(key) !== rank))
+  ) {
+    const previous = before?.kind === "thread" ? inboxRanks?.get(before.key) : undefined;
+    const following = after?.kind === "thread" ? inboxRanks?.get(after.key) : undefined;
+    if (
+      (previous !== undefined && previous > rank) ||
+      (following !== undefined && following < rank)
+    )
+      return null;
+    bounds = {
+      before: before?.kind === "thread" && previous === rank ? before.key : null,
+      after: after?.kind === "thread" && following === rank ? after.key : null,
+    };
+  } else if (listsGroup && section !== "settled") {
+    bounds = {
+      before: joins && before?.kind === "thread" ? before.key : lead(at - (joins ? 2 : 1), -1),
+      after: joins
+        ? inGroup(after, group)
+          ? sidebarListItemId(after!)
+          : null
+        : lead(at + block.length, 1),
+    };
+  }
   return {
     ...(heir === undefined ? {} : { heir }),
     ...(joins ? { above: moved.slice(top, at).map(sidebarListItemId) } : {}),
@@ -419,19 +458,7 @@ export function resolveSidebarDropTarget(
     activeOrder,
     rows: section === "pinned" ? pinnedRows : section === "active" ? activeRows : [],
     group,
-    ...(listsGroup && section !== "settled"
-      ? {
-          bounds: {
-            before:
-              joins && before?.kind === "thread" ? before.key : lead(at - (joins ? 2 : 1), -1),
-            after: joins
-              ? inGroup(after, group)
-                ? sidebarListItemId(after!)
-                : null
-              : lead(at + block.length, 1),
-          },
-        }
-      : {}),
+    ...(bounds ? { bounds } : {}),
   };
 }
 
@@ -1002,6 +1029,69 @@ export function useThreadJumpHintsVisible(
         context: threadShortcutContext(routeThreadRef),
       }),
   );
+}
+
+export function sidebarApprovalLabel(
+  kind: OrchestrationV2PendingRuntimeRequestSummary["kind"] | undefined,
+  resolve: MessageResolver = mSource,
+) {
+  switch (kind) {
+    case "command":
+      return resolve(msg("Command approval"));
+    case "file-change":
+      return resolve(msg("File change approval"));
+    case "file-read":
+      return resolve(msg("File read approval"));
+    case "permission":
+      return resolve(msg("App permission approval"));
+    case "mcp-elicitation":
+      return `MCP · ${resolve(msg("App access request"))}`;
+    default:
+      return resolve(msg("Pending Approval"));
+  }
+}
+
+export const INBOX_IDLE_MS = 6 * 60 * 60 * 1000;
+
+export function nextInboxCutoff(previous: number, lastActivity: number, now: number) {
+  return lastActivity > 0 && now - lastActivity >= INBOX_IDLE_MS ? now - INBOX_IDLE_MS : previous;
+}
+
+// Keep the native order within each bucket. Only ordinary unread results can age out.
+export function sidebarInboxRank(thread: SidebarThreadSummary, localVisit?: string, cutoff = 0) {
+  const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localVisit);
+  const row = lastVisitedAt === thread.lastVisitedAt ? thread : { ...thread, lastVisitedAt };
+  const status = resolveThreadListRowStatus(row);
+  switch (status) {
+    case "approval":
+    case "input":
+    case "action":
+    case "request":
+      return 1;
+    case "failed":
+    case "limited":
+      return 2;
+    case "offline":
+    case "connecting":
+    case "reconnecting":
+      return 0;
+  }
+  if (thread.runningSubagentCount) return 0;
+  if (thread.hasActionableProposedPlan && !isThreadWorking(thread)) return 2;
+  if (status !== "ready") return 0;
+  if (
+    visibleThreadPullRequests(thread.pullRequests).some(
+      ({ snapshot }) =>
+        snapshot?.state === "open" &&
+        (snapshot.checksState === "failing" || snapshot.reviewDecision === "changes-requested"),
+    )
+  )
+    return 2;
+  if (!hasUnseenCompletion(row)) return 0;
+  if (!cutoff) return 3;
+  const completed = Date.parse(thread.latestRun!.completedAt!);
+  // Mark unread rewinds the visit watermark to one millisecond before completion.
+  return completed > cutoff || Date.parse(lastVisitedAt!) === completed - 1 ? 3 : 0;
 }
 
 export function resolveThreadLastVisitedAt(

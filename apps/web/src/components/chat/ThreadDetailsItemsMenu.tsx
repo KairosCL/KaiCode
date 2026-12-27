@@ -4,6 +4,7 @@ import {
   updateClientSettings,
   useClientSettings,
 } from "../../hooks/useSettings";
+import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
 import { MenuCheckboxItem, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator } from "../ui/menu";
 import {
   isDefaultThreadDetailsOrder,
@@ -20,8 +21,16 @@ export function ThreadDetailsItemsMenuItems() {
   const visibility = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
   const m = useMessages();
+  const startOpen = useRightPanelStore((state) =>
+    selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, null, "inline"),
+  );
+  const setStartOpen = useRightPanelStore((state) => state.setThreadPanelDefault);
   return (
     <>
+      <MenuCheckboxItem checked={startOpen} onCheckedChange={setStartOpen}>
+        <T>Open thread details by default</T>
+      </MenuCheckboxItem>
+      <MenuSeparator />
       <MenuGroup>
         <MenuGroupLabel>
           <T>Show in thread details</T>
@@ -43,9 +52,14 @@ export function ThreadDetailsItemsMenuItems() {
       <MenuSeparator />
       <MenuItem
         disabled={
-          isDefaultThreadDetailsVisibility(visibility) && isDefaultThreadDetailsOrder(order)
+          startOpen &&
+          isDefaultThreadDetailsVisibility(visibility) &&
+          isDefaultThreadDetailsOrder(order)
         }
-        onClick={() => updateClientSettings(RESET_THREAD_DETAILS_ITEMS)}
+        onClick={() => {
+          setStartOpen(true);
+          updateClientSettings(RESET_THREAD_DETAILS_ITEMS);
+        }}
       >
         <T>Reset to default</T>
       </MenuItem>

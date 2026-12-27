@@ -17,14 +17,18 @@ function ChatRouteLayout() {
       {shownTarget?.kind === "server" && !modalOpen ? (
         <ThreadLinkPrompt threadRef={shownTarget.threadRef} />
       ) : null}
-      {shownTarget ? (
-        <ThreadRouteView target={shownTarget} background={modalOpen} />
-      ) : modalOpen ? (
-        <SidebarInset className="h-dvh" />
+      {shownTarget || modalOpen ? (
+        <div className="relative flex min-w-0 flex-1">
+          {shownTarget ? (
+            <ThreadRouteView target={shownTarget} background={modalOpen} />
+          ) : (
+            <SidebarInset className="h-dvh" />
+          )}
+          {modalOpen ? <Outlet /> : null}
+        </div>
       ) : (
         <Outlet />
       )}
-      {modalOpen ? <Outlet /> : null}
       <GlobalVoiceInputIndicator hidden={modalOpen} />
     </>
   );

@@ -235,14 +235,22 @@ const MODIFIER_KEYS = new Set(["Alt", "Control", "Meta", "Shift"]);
 // hold must survive whatever that re-renders.
 let heldUndoKey: string | null = null;
 
-// Undoes the thread actions in the sidebar's notice. Settings and Usage own
-// mod+z while open. Captured so mod+z reaches it before the composer's own
-// undo handler consumes the key.
+// Capture mod+z before the composer's own undo handler consumes it.
 function registerThreadUndoCommands(
   router: AnyRouter,
   readSidebarVisible: () => boolean,
 ): () => void {
-  const threadSidebarShown = () => !isAppModalPage(router.state.location.pathname);
+  const threadSidebarShown = ({ target }: Event) => {
+    const { pathname } = router.state.location;
+    if (!isAppModalPage(pathname)) return true;
+    // Removing a sidebar row can leave focus on the body. Settings fields keep their own undo.
+    return (
+      pathname.startsWith("/settings") &&
+      readSidebarVisible() &&
+      (target === document.body ||
+        (target instanceof Element && !!target.closest("[data-app-sidebar]")))
+    );
+  };
   const unregister = registerCommands(
     {},
     {
@@ -271,7 +279,8 @@ function registerThreadUndoCommands(
               // A collapsed sidebar hides the notice, so text fields keep their own undo.
               editableFocus:
                 isEditableFocused(event.target) &&
-                !(readSidebarVisible() && threadUndoClaimsShortcut()),
+                (isAppModalPage(router.state.location.pathname) ||
+                  !(readSidebarVisible() && threadUndoClaimsShortcut())),
               modelPickerOpen: isModelPickerOpen(),
             }),
           },
@@ -290,8 +299,8 @@ function registerThreadUndoCommands(
     },
   );
   // Pastes from a menu, dictation and drops edit text without a keypress.
-  const onInput = () => {
-    if (threadSidebarShown()) releaseThreadUndoShortcut();
+  const onInput = (event: Event) => {
+    if (threadSidebarShown(event)) releaseThreadUndoShortcut();
   };
   window.addEventListener("input", onInput, true);
   return () => {

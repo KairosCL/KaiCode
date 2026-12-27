@@ -32,6 +32,17 @@ function deriveRunState(structure: ThreadStructure | null, providers: ProviderDr
     latestRun: deriveLatestThreadRun(structure),
     activityRun: deriveThreadActivityRun(structure, providers),
     runtime,
+    inlineFailure:
+      !!runtime?.lastErrorSource &&
+      structure.visibleTurnItems.some(
+        ({ visibility, item }) =>
+          visibility === "local" &&
+          item.type === "error" &&
+          item.status === "failed" &&
+          item.parentItemId === null &&
+          item.failure.message === runtime.lastError &&
+          runtime.lastErrorSource?.startsWith(`${item.id}@`),
+      ),
     runlessWorkStartedAt: deriveRunlessWorkStartedAt(structure),
     providerSubagentStatus: deriveProviderSubagentStatus(structure),
     resumableRunId: deriveResumableRunId(structure, runtime),
@@ -108,6 +119,20 @@ export const selectConversationRows = (rows: Rows) =>
       isCompleteTurnItemRow(row) &&
       (row.item.type === "user_message" || row.item.type === "user_input_request"),
   );
+
+export function selectPendingSecrets(rows: Rows) {
+  const pending = [];
+  for (const { visibility, item } of rows) {
+    if (
+      visibility === "local" &&
+      item.type === "secret_request" &&
+      item.secretStatus === "pending"
+    ) {
+      pending.push(item);
+    }
+  }
+  return pending;
+}
 
 export const selectCompactionRows = (rows: Rows) =>
   rows.filter((row) => row.item.type === "compaction");

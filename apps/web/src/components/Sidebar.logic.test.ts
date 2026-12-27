@@ -18,6 +18,10 @@ import {
   deleteSelectedThreadEntries,
   getFallbackThreadIdAfterDelete,
   pinOrderKeyBetween,
+  sidebarApprovalLabel,
+  sidebarInboxRank,
+  nextInboxCutoff,
+  INBOX_IDLE_MS,
   resolveSidebarSweepKeys,
   resolveThreadStatusPill,
   resolveSidebarDropTarget,
@@ -113,6 +117,88 @@ describe("withoutRemovedCheckout", () => {
     { why: "a removed worktree", thread: worktree, isRepo: false, project: null, to: removed },
   ])("$why", ({ thread, isRepo, project, to }) => {
     expect(withoutRemovedCheckout(thread, { isRepo }, project)).toEqual(to);
+  });
+});
+
+it("distinguishes approval types from the thread summary alone", () => {
+  expect(sidebarApprovalLabel("file-read")).toBe("File read approval");
+  expect(sidebarApprovalLabel("permission")).toBe("App permission approval");
+  expect(sidebarApprovalLabel("mcp-elicitation")).toContain("MCP");
+  expect(sidebarApprovalLabel(undefined)).toBe("Pending Approval");
+});
+
+describe("sidebarInboxRank", () => {
+  it("returns read results to the main list, respecting server and local visits", () => {
+    const before = "2026-03-09T10:01:00.000Z";
+    const latestRun = makeLatestRun();
+    const done = makeThreadFixture({ latestRun, runtime: null });
+    const unread = { ...done, lastVisitedAt: before };
+    expect(sidebarInboxRank(unread)).toBe(3);
+    const completed = Date.parse(latestRun.completedAt!);
+    expect(nextInboxCutoff(0, completed, completed + INBOX_IDLE_MS - 1)).toBe(0);
+    const cutoff = nextInboxCutoff(0, completed, completed + INBOX_IDLE_MS);
+    expect(sidebarInboxRank(unread, undefined, cutoff)).toBe(0);
+    expect(
+      sidebarInboxRank(
+        { ...unread, lastVisitedAt: new Date(completed - 1).toISOString() },
+        undefined,
+        cutoff,
+      ),
+    ).toBe(3);
+    expect(sidebarInboxRank({ ...unread, hasPendingApprovals: true }, undefined, cutoff)).toBe(1);
+    expect(sidebarInboxRank({ ...unread, source: { ...done.source, latestRunQuiet: true } })).toBe(
+      0,
+    );
+    expect(sidebarInboxRank({ ...done, lastVisitedAt: latestRun.completedAt }, before)).toBe(0);
+    expect(sidebarInboxRank(done, before)).toBe(3);
+    expect(sidebarInboxRank({ ...done, lastVisitedAt: null }, before)).toBe(0);
+    expect(sidebarInboxRank({ ...unread, runningSubagentCount: 1 })).toBe(0);
+  });
+
+  it("flags human requests during ongoing work and open PRs with failing checks", () => {
+    const now = "2026-01-01T13:00:00.000Z";
+    const thread = makeThreadFixture({
+      latestRun: makeLatestRun(),
+      runtime: null,
+      pullRequests: [
+        {
+          host: "github.com",
+          repository: "sample/demo",
+          number: 1,
+          url: "https://github.com/sample/demo/pull/1",
+          source: "manual",
+          linkedAt: now,
+          stack: null,
+          snapshot: {
+            state: "open",
+            title: "Build",
+            headBranch: "feature",
+            baseBranch: "main",
+            isDraft: false,
+            checksState: "failing",
+            syncedAt: now,
+            updatedAt: now,
+          },
+        },
+      ],
+    });
+    const running = { ...thread, runningSubagentCount: 1 };
+    const done = { ...thread, pullRequests: [] };
+    expect(sidebarInboxRank({ ...running, pendingGuestMessageCount: 1 })).toBe(1);
+    expect(sidebarInboxRank({ ...running, pendingSubagentRequest: "user_input" })).toBe(1);
+    expect(sidebarInboxRank(running)).toBe(0);
+    expect(sidebarInboxRank(thread)).toBe(2);
+    const pr = thread.pullRequests![0]!;
+    const reviewed = (reviewDecision: "review-required" | "changes-requested") => ({
+      ...thread,
+      pullRequests: [
+        { ...pr, snapshot: { ...pr.snapshot!, checksState: "passing" as const, reviewDecision } },
+      ],
+    });
+    expect(sidebarInboxRank(reviewed("review-required"))).toBe(0);
+    expect(sidebarInboxRank(reviewed("changes-requested"))).toBe(2);
+    expect(sidebarInboxRank(done)).toBe(0);
+    expect(sidebarInboxRank({ ...done, hasActionableProposedPlan: true })).toBe(2);
   });
 });
 

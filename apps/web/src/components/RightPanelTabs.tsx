@@ -566,7 +566,7 @@ function RightPanelEmptyState(props: {
           <T>Open a surface</T>
         </h3>
         <div className="flex flex-col gap-0.5">
-          {actions.map((action) =>
+          {availableActions.map((action) =>
             action.available ? (
               <div
                 key={action.label}
@@ -1862,6 +1862,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                     onKeyDownCapture={handleAddSurfaceMenuKeyDown}
                   >
                     {addSurfaceActions.map((action) => {
+                      if (!action.available) return null;
                       const Icon = action.icon;
                       if (action.label === "Browser" && action.available) {
                         return (

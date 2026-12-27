@@ -1,3 +1,4 @@
+import { create } from "zustand";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 /** Snapshots the thread after `threadRef` in the list; the returned function navigates there. */
@@ -16,3 +17,7 @@ export function registerAdvanceToNextThread(planner: PlanAdvanceToNextThread): (
 export function planAdvanceToNextThread(threadRef: ScopedThreadRef): (() => void) | null {
   return registeredPlanner?.(threadRef) ?? null;
 }
+
+export const useNextPendingThread = create<{ open: (() => Promise<void>) | null }>(() => ({
+  open: null,
+}));

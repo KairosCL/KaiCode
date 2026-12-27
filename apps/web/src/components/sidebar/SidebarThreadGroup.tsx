@@ -226,11 +226,26 @@ export function useSidebarOutlines(input: {
     input.settledThreads,
     input.loadedThreads,
   );
+  const groupOutlines = new Map([...outlines.values()].map((outline) => [outline.id, outline]));
+  const groupsExpanded = [...groupOutlines.values()].some((outline) => !outline.collapsed);
+  const toggleAllGroups = () => {
+    setStored((ids) => {
+      const next = new Set(ids);
+      for (const { section, group } of groupOutlines.values()) {
+        const key = collapseKey(section, group.id);
+        if (startsCollapsed(section) === groupsExpanded) next.delete(key);
+        else next.add(key);
+      }
+      return [...next].slice(-MAX_COLLAPSED_GROUPS);
+    });
+  };
   return {
+    groupsExpanded,
+    toggleAllGroups,
     /** By thread key. */
     outlines,
     /** By heading row id. */
-    groupOutlines: new Map([...outlines.values()].map((outline) => [outline.id, outline])),
+    groupOutlines,
     /** By group id. A group with rows in two sections has two outlines; either names it. */
     groupOutlinesByGroup: new Map(
       [...outlines.values()].map((outline) => [outline.group.id, outline]),

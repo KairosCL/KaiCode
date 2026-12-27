@@ -53,6 +53,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
       <RightPanelTabs
         {...tabs}
         mode="inline"
+        layoutControls={<span aria-hidden className="w-32 shrink-0 [-webkit-app-region:no-drag]" />}
         maximized={maximized}
         inlineSize={inlineSize}
         previewSessions={previewState.sessions}

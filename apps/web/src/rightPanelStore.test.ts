@@ -453,6 +453,26 @@ describe("rightPanelStore", () => {
     expect(activePanel()).toBeNull();
   });
 
+  it("keeps explicit inline choices when the device default changes and the app reopens", async () => {
+    const store = useRightPanelStore.getState();
+    store.setThreadPanelDefault(false);
+    const open = (ref: typeof refA) =>
+      selectThreadPanelOpen(
+        useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
+        ref,
+        "inline",
+      );
+    expect(open(refA)).toBe(false);
+    store.toggleThreadPanel(refA, "inline");
+    await reloadRightPanelStore();
+    expect(open(refA)).toBe(true);
+    expect(open(refB)).toBe(false);
+    store.setThreadPanelOpen(refA, "inline", false);
+    store.setThreadPanelDefault(true);
+    expect(open(refA)).toBe(false);
+    expect(open(refB)).toBe(true);
+  });
+
   it("closes an open thread details popover when opening a thread tab while the panel is open", () => {
     const store = useRightPanelStore.getState();
     const popoverOpen = () =>

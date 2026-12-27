@@ -50,7 +50,7 @@ import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { useThreadSelectionStore } from "../threadSelectionStore";
-import { useUiStateStore } from "../uiStateStore";
+import { markThreadUnread, markThreadVisited, useUiStateStore } from "../uiStateStore";
 import type { Project } from "../types";
 import Sidebar from "./Sidebar";
 import { THREAD_JUMP_HINT_SHOW_DELAY_MS } from "./Sidebar.logic";
@@ -430,7 +430,18 @@ describe("sidebar render isolation", () => {
 
   it("reuses the sorted Settled shelf while only an active thread changes", async () => {
     const activeProject = project("active");
-    const active = threadShell(activeProject.id, 0);
+    const completedAt = "2026-01-01T01:00:00.000Z";
+    const active = {
+      ...threadShell(activeProject.id, 0),
+      latestRun: {
+        runId: RunId.make("active"),
+        status: "completed" as const,
+        requestedAt: completedAt,
+        startedAt: completedAt,
+        completedAt,
+        assistantMessageId: null,
+      },
+    };
     const settled = Array.from({ length: 40 }, (_, index) => ({
       ...threadShell(activeProject.id, index + 1),
       settledOverride: "settled" as const,
@@ -453,6 +464,27 @@ describe("sidebar render isolation", () => {
     );
     await using screen = await render(ui());
     await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
+
+    const visits = useUiStateStore.getState().threadLastVisitedAtById;
+    const activeKey = scopedThreadKey(scopeThreadRef(active.environmentId, active.id));
+    const settledKey = scopedThreadKey(scopeThreadRef(active.environmentId, settled[0]!.id));
+    const beforeVisits = vi.mocked(useQuietThreadShells).mock.calls.length;
+    await act(() =>
+      useUiStateStore.setState((state) =>
+        markThreadVisited(
+          markThreadVisited(state, settledKey, completedAt),
+          activeKey,
+          completedAt,
+        ),
+      ),
+    );
+    expect(vi.mocked(useQuietThreadShells).mock.calls.length).toBe(beforeVisits);
+    await act(() =>
+      useUiStateStore.setState((state) => markThreadUnread(state, activeKey, completedAt)),
+    );
+    await expect.element(screen.getByText("Needs you")).toBeVisible();
+    await act(() => useUiStateStore.setState({ threadLastVisitedAtById: visits }));
+    await expect.element(screen.getByText("Needs you")).not.toBeInTheDocument();
 
     const sortsBefore = vi.mocked(sortSettledThreads).mock.calls.length;
     const readsBefore = vi.mocked(useQuietThreadShells).mock.calls.length;
@@ -1692,6 +1724,12 @@ describe("sidebar thread group collapse", () => {
     await userEvent.click(heading("snoozed"));
     await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "true");
     expect(heading("active").getAttribute("aria-expanded")).toBe("true");
+    await userEvent.click(page.getByRole("button", { name: "Collapse all thread groups" }));
+    for (const section of ["active", "snoozed"])
+      expect(heading(section).getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(page.getByRole("button", { name: "Expand all thread groups" }));
+    for (const section of ["active", "snoozed"])
+      expect(heading(section).getAttribute("aria-expanded")).toBe("true");
   });
 });
 

@@ -63,6 +63,7 @@ import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   AppWindowIcon,
   ArrowLeftIcon,
+  BellIcon,
   BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
@@ -305,6 +306,7 @@ import { ComposerHandleContext, useComposerHandleContext } from "../composerHand
 import type { ChatComposerHandle } from "./chat/ChatComposer";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
 import { projectHasReadyProvider } from "@t3tools/client-runtime/state/new-thread-project";
+import { useNextPendingThread } from "../advanceToNextThread";
 import { buildSidebarProjectPickerEntries } from "../sidebarProjectGrouping";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { readPullRequestListPreferences } from "~/components/pullRequest/pullRequestListPreferences";
@@ -550,6 +552,7 @@ function OpenCommandPaletteDialog(props: {
     if (value === "action:open-thread-pull-requests") preloadThreadPullRequestsPanel();
   }
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
+  const nextPending = useNextPendingThread((state) => state.open);
   const boringSidebarEnabled = useClientSettings((settings) => settings.boringSidebarEnabled);
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
@@ -2021,6 +2024,17 @@ function OpenCommandPaletteDialog(props: {
           "action:add-project:wsl-folder",
         );
       },
+    });
+  }
+
+  if (nextPending) {
+    actionItems.push({
+      kind: "action",
+      value: "action:next-pending-thread",
+      title: gt`Go to next pending thread`,
+      searchTerms: ["needs you", "next pending", "approval", "siguiente pendiente"],
+      icon: <BellIcon className={ITEM_ICON_CLASS} />,
+      run: nextPending,
     });
   }
 

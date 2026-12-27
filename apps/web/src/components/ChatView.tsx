@@ -7,6 +7,8 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { resolveThreadOrigin } from "@t3tools/client-runtime/thread-origin";
 import { useThreadTitle } from "../state/threadTitles";
+import { PendingApprovalCard } from "./chat/TimelinePendingApprovalRow";
+import { SecretRequestCard } from "./chat/SecretRequestCard";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
 import {
   draftRuntimeModeLimitsInstance,
@@ -121,6 +123,7 @@ import { useWorktreeSetup } from "./chat/useWorktreeSetup";
 import {
   runStateSelector,
   selectCompactionRows,
+  selectPendingSecrets,
   selectConversationRows,
   selectHasDeferredTurnWork,
   selectPendingBackgroundTasks,
@@ -222,6 +225,7 @@ import {
   deriveCanInterruptRunningThread,
   findLatestTaskList,
   isLatestRunSettled,
+  type PendingApproval,
   type TimelineEntry,
 } from "../session-logic";
 import { type LegendListRef } from "@legendapp/list/react";
@@ -409,7 +413,6 @@ import {
   PanelLayoutControls,
   type PanelLayoutControlsProps,
   RightPanelMaximizeControl,
-  ThreadPanelHeaderControl,
   WorkspaceTitlebarControls,
 } from "./chat/PanelLayoutControls";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
@@ -623,6 +626,29 @@ function createPromptHistoryReader(input: {
 
 const selectShellWorktreePath = (shell: EnvironmentThreadShell | null) =>
   shell?.worktreePath ?? null;
+
+function useDockedRequests(
+  threadRef: ScopedThreadRef | null,
+  composerMounted: boolean,
+  pendingApprovals: readonly PendingApproval[],
+  heldApprovalRequestIds: ReadonlySet<string>,
+) {
+  const dockedSecrets = useQuietThreadVisibleTurnItemsValue(
+    composerMounted ? threadRef : null,
+    selectPendingSecrets,
+  );
+  const dockedApprovals = composerMounted
+    ? pendingApprovals.filter((approval) => !heldApprovalRequestIds.has(approval.requestId))
+    : [];
+  const docked =
+    dockedApprovals.length || dockedSecrets.length
+      ? {
+          approvals: new Set(dockedApprovals.map((approval) => approval.requestId)),
+          secrets: new Set(dockedSecrets.map((item) => item.id)),
+        }
+      : undefined;
+  return { dockedApprovals, dockedSecrets, docked };
+}
 
 export default function ChatView(props: ChatViewProps) {
   const gt = useGT();
@@ -1288,8 +1314,9 @@ export default function ChatView(props: ChatViewProps) {
     recovery: activeThreadShell?.limitRecovery,
     snoozedUntil: activeThreadShell?.snoozedUntil,
   });
+  const inlineFailure = threadErrorIsServerRuntimeError && serverRunState?.inlineFailure;
   const timelineThreadError =
-    limitRecoveryRun !== null && visibleThreadError === serverRuntime?.lastError
+    inlineFailure || (limitRecoveryRun !== null && visibleThreadError === serverRuntime?.lastError)
       ? null
       : visibleThreadError;
 
@@ -1356,6 +1383,7 @@ export default function ChatView(props: ChatViewProps) {
   const rightPanelPresent = rightPanelPresence.present;
   const rightPanelControlsInPanel =
     shouldUsePlanSidebarSheet && rightPanelPresent && rightPanelOpen;
+  // Electron's draggable header intercepts clicks on overlapping siblings, regardless of z-index.
   const rightPanelControlsAtRoot = rightPanelPresent && !shouldUsePlanSidebarSheet;
   // What the panel draws, which outlives `rightPanelState` while the panel animates closed.
   const renderedRightPanelState =
@@ -2162,6 +2190,12 @@ export default function ChatView(props: ChatViewProps) {
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
   const composerMounted = !showProviderSubagentBar;
+  const { dockedApprovals, dockedSecrets, docked } = useDockedRequests(
+    routeThreadDetailRef,
+    composerMounted,
+    pendingApprovals,
+    heldApprovalRequestIds,
+  );
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -4155,10 +4189,9 @@ export default function ChatView(props: ChatViewProps) {
   const panelToggleControls = (
     <PanelLayoutControls
       {...panelToggleControlProps}
-      showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
+      showThreadPanelControl={!rightPanelMaximized}
     />
   );
-  const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
   const panelLayoutControls = (
     <WorkspaceTitlebarControls
       showMaximizeControl={!shouldUsePlanSidebarSheet}
@@ -4235,7 +4268,6 @@ export default function ChatView(props: ChatViewProps) {
               />
             ) : null}
             {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
-            {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
             <ChatHeader
               activeThreadEnvironmentId={activeThread.environmentId}
               activeThreadId={activeThread.id}
@@ -4316,6 +4348,8 @@ export default function ChatView(props: ChatViewProps) {
             >
               <ThreadWorkspaceMutationIdProvider workspace={threadWorkspace}>
                 <ThreadTimeline
+                  docked={docked}
+                  approvalsDocked={composerMounted}
                   turnNavigationRef={turnNavigationRef}
                   pendingApprovals={pendingApprovals}
                   heldApprovalRequestIds={heldApprovalRequestIds}
@@ -4495,10 +4529,33 @@ export default function ChatView(props: ChatViewProps) {
                         : undefined
                     }
                   >
-                    <ChildThreadApprovals
-                      threadRef={activeThreadRef}
-                      onOpenThread={onOpenRelatedThreadStable}
-                    />
+                    <div
+                      key={routeThreadKey}
+                      className="max-h-[min(36dvh,24rem)] overflow-y-auto overscroll-contain empty:hidden"
+                    >
+                      {dockedApprovals.map((approval) => (
+                        <PendingApprovalCard
+                          key={approval.requestId}
+                          approval={approval}
+                          activeThreadEnvironmentId={environmentId}
+                          respondingRequestIds={respondingRequestIds}
+                          canOperateThread={canOperateThread}
+                          onRespondToApproval={onRespondToApprovalStable}
+                        />
+                      ))}
+                      {dockedSecrets.map((item) => (
+                        <SecretRequestCard
+                          key={item.id}
+                          environmentId={environmentId}
+                          item={item}
+                          visibility="local"
+                        />
+                      ))}
+                      <ChildThreadApprovals
+                        threadRef={activeThreadRef}
+                        onOpenThread={onOpenRelatedThreadStable}
+                      />
+                    </div>
                     <div className="relative">
                       <ComposerSurface.Shell contextRow={showComposerContextStrip}>
                         <ComposerSurface.Host

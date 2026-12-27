@@ -14,6 +14,9 @@ import {
   EnvironmentId,
   EventId,
   MessageId,
+  NodeId,
+  ProviderSessionId,
+  RuntimeRequestId,
   ProjectId,
   ProviderThreadId,
   RunId,
@@ -77,14 +80,18 @@ import {
   answerRpc,
   dispatchedCommands,
   installFakeEnvironment,
+  isThreadSubscribed,
+  turnItemBase,
   pushThreadEvent,
   rejectPendingCommand,
   threadWithHistory,
   type FakeDriver,
 } from "../../test/fakeEnvironment";
+import appCss from "~/index.css?inline";
+import { openCommandPalette } from "../commandPaletteBus";
 import { openApp } from "../../test/openApp";
 import { trackPendingWorkspaceDefault } from "~/lib/draftWorkspaceDefaults";
-import { act, stubGlobal } from "../../test/render";
+import { act, render, stubGlobal } from "../../test/render";
 
 const PNG = Uint8Array.from(
   atob(
@@ -1247,13 +1254,168 @@ it("pastes oversized local files as path chips in full access and keeps the limi
     .not.toBeInTheDocument();
 });
 
+it("offers a pending command once at the composer and answers only its request", async () => {
+  const thread = threadWithHistory("review", 1);
+  const nodeId = NodeId.make("node");
+  const requestId = RuntimeRequestId.make("approval");
+  const item = turnItemBase(thread.id, thread.runs[0]!.id, "command", 2);
+  const prompt = "vp test run";
+  localStorage.setItem("kaicode:sidebar:collapsed-inbox", '["active","ready"]');
+  const docs = threadWithHistory("docs", 1);
+  using _environment = installFakeEnvironment(
+    [
+      {
+        ...thread,
+        title: "Check the release candidate",
+        runs: [{ ...thread.runs[0]!, status: "waiting", completedAt: null }],
+        runtimeRequests: [
+          {
+            id: requestId,
+            nodeId,
+            providerTurnId: null,
+            nativeRequestRef: null,
+            kind: "command",
+            status: "pending",
+            responseCapability: {
+              type: "live",
+              providerSessionId: ProviderSessionId.make("session"),
+            },
+            createdAt: item.updatedAt,
+            resolvedAt: null,
+          },
+        ],
+        items: [
+          thread.items[0]!,
+          {
+            ...item,
+            status: "waiting",
+            completedAt: null,
+            nodeId,
+            type: "approval_request",
+            requestId,
+            requestKind: "command",
+            prompt,
+          },
+        ],
+      },
+      docs,
+      threadWithHistory("closed", 1),
+      threadWithHistory("new", 0),
+    ],
+    { acceptCommands: true },
+  );
+  await page.viewport(1440, 900);
+  await using _styles = await render(<style>{appCss}</style>, { router: false });
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${docs.id}`);
+  const { router } = _app;
+  const needs = page.getByRole("button", { name: "Needs you 1" });
+  await expect.element(needs).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: /^(Active|Completed) [0-9]+$/ }))
+    .not.toBeInTheDocument();
+  await userEvent.click(needs);
+  await expect.element(needs).toHaveAttribute("aria-expanded", "false");
+  await expect.element(page.getByText("Command approval", { exact: true })).not.toBeInTheDocument();
+  for (const title of ["Thread docs", "Thread new", "Thread closed"]) {
+    const row = page.getByTestId("sidebar-row-card").getByText(title, { exact: true });
+    await expect.element(row).toBeVisible();
+    expect(row.element().getBoundingClientRect().top).toBeLessThan(
+      needs.element().getBoundingClientRect().top,
+    );
+  }
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(needs).toHaveAttribute("aria-expanded", "true");
+  await expect.element(page.getByText("Command approval", { exact: true })).toBeVisible();
+  await vi.waitFor(() => expect(isThreadSubscribed(docs.id)).toBe(true));
+  expect(isThreadSubscribed(thread.id)).toBe(false);
+  openCommandPalette({ query: "Go to next pending thread" });
+  await userEvent.click(page.getByRole("option", { name: /Go to next pending thread/ }));
+  const approve = page.getByRole("button", { name: "Approve", exact: true });
+  await expect.element(approve).toBeEnabled();
+  await expect.element(page.getByText("Thinking", { exact: true })).not.toBeInTheDocument();
+  expect(approve.element().closest("[data-chat-composer-stack]")?.textContent).toContain(prompt);
+  expect(document.querySelector("[data-thread-item]")?.textContent).not.toContain(prompt);
+  const timeline = document.querySelector<HTMLElement>("[data-timeline-root]")!;
+  await router.navigate({ to: "/settings/general" });
+  await expect.element(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
+  expect(timeline.getBoundingClientRect().width).toBeGreaterThan(0);
+  expect(getComputedStyle(timeline.closest("main")!).isolation).toBe("isolate");
+  await page.viewport(390, 844);
+  const search = page.getByRole("button", { name: "Search settings" });
+  await expect.element(search).toBeVisible();
+  await userEvent.click(search);
+  await expect.element(page.getByRole("combobox", { name: "Search settings" })).toBeVisible();
+  await page.viewport(1440, 900);
+  await userEvent.click(page.getByText("Thread docs", { exact: true }).first());
+  await expect.element(page.getByRole("dialog", { name: "Settings" })).not.toBeInTheDocument();
+  await userEvent.click(page.getByText("Check the release candidate", { exact: true }).first());
+  await expect.element(approve).toBeEnabled();
+  await userEvent.click(approve);
+  await vi.waitFor(() =>
+    expect(
+      dispatchedCommands().filter((command) => command.type === "runtime-request.respond"),
+    ).toEqual([expect.objectContaining({ threadId: thread.id, requestId, decision: "accept" })]),
+  );
+});
+
+it("keeps sidebar undo and Escape available beside Settings without interrupting a rename", async () => {
+  await page.viewport(1440, 900);
+  const thread = threadWithHistory("sidebar", 1);
+  const other = threadWithHistory("other", 1);
+  using _environment = installFakeEnvironment([thread, other], { acceptCommands: true });
+  await using _styles = await render(<style>{appCss}</style>, { router: false });
+  await using app = await openApp(`/${ENVIRONMENT_ID}/${other.id}`);
+  await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+  await app.router.navigate({ to: "/settings/general" });
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  await expect.element(settings).toBeVisible();
+  const row = page.getByRole("button", { name: /^Thread sidebar/ }).first();
+  await userEvent.hover(row);
+  await userEvent.click(row.getByRole("button", { name: "Settle thread", exact: true }));
+  await expect.element(page.getByRole("button", { name: /to undo/i })).toBeVisible();
+  await userEvent.keyboard("{ControlOrMeta>}z{/ControlOrMeta}");
+  await vi.waitFor(() =>
+    expect(dispatchedCommands()).toContainEqual(
+      expect.objectContaining({ type: "thread.unsettle", threadId: thread.id }),
+    ),
+  );
+  await act(() => (row.element() as HTMLElement).focus());
+  await userEvent.keyboard("{F2}");
+  const title = page.getByRole("textbox", { name: "Thread title" });
+  await expect.element(title).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(title).not.toBeInTheDocument();
+  await expect.element(settings).toBeVisible();
+  await act(() => (row.element() as HTMLElement).focus());
+  await userEvent.keyboard("{Escape}");
+  await expect.element(settings).not.toBeInTheDocument();
+});
+
 it("opening the right panel keeps the chat on screen", async () => {
   const thread = threadWithHistory("thread-panel", 1);
   using _environment = installFakeEnvironment([thread]);
   await page.viewport(1400, 900);
+  await using _styles = await render(<style>{appCss}</style>, { router: false });
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();
 
+  const controlPositions = () =>
+    ["Toggle thread details panel", "Toggle terminal drawer", "Toggle right panel"].map((name) => {
+      const { x, y } = page
+        .getByRole("button", { name, exact: true })
+        .element()
+        .getBoundingClientRect();
+      return [x, y];
+    });
+  const panelToggle = page.getByRole("button", { name: "Toggle right panel", exact: true });
+  // Only descendants can opt out of Electron's draggable title bar while the panel is closed.
+  const headerControls = () =>
+    document.querySelectorAll("[data-chat-header] [data-panel-layout-controls] button");
+  expect(headerControls()).toHaveLength(3);
+  const closedPositions = controlPositions();
+  await userEvent.click(panelToggle);
+  await expect.element(page.getByText("Open a surface", { exact: true })).toBeVisible();
+  expect(controlPositions()).toEqual(closedPositions);
   act(() => useRightPanelStore.getState().open(scopeThreadRef(ENVIRONMENT_ID, thread.id), "diff"));
 
   // The chat once rendered forever here, and the app's error screen replaced both.
@@ -1261,6 +1423,13 @@ it("opening the right panel keeps the chat on screen", async () => {
     expect(document.querySelector("[data-active-tab='true']")).toHaveTextContent("Diff"),
   );
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+  expect(controlPositions()).toEqual(closedPositions);
+  await userEvent.click(panelToggle);
+  await expect
+    .element(page.getByRole("button", { name: "Maximize panel" }))
+    .not.toBeInTheDocument();
+  await vi.waitFor(() => expect(headerControls()).toHaveLength(3));
+  expect(controlPositions()).toEqual(closedPositions);
 });
 
 it("leaves a deleted thread's link when the environment has no other threads", async () => {

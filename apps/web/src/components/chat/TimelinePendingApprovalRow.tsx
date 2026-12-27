@@ -13,7 +13,7 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ApprovalText } from "./ApprovalText";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
-import { TimelineRowCtx } from "./timelineRowContext";
+import { TimelineRowCtx, type TimelineRowSharedState } from "./timelineRowContext";
 
 const APPROVAL_PRESENTATION = {
   command: {
@@ -34,6 +34,29 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
 }) {
   const { respondingRequestIds, canOperateThread, onRespondToApproval, activeThreadEnvironmentId } =
     use(TimelineRowCtx);
+  return (
+    <PendingApprovalCard
+      approval={approval}
+      activeThreadEnvironmentId={activeThreadEnvironmentId}
+      respondingRequestIds={respondingRequestIds}
+      canOperateThread={canOperateThread}
+      onRespondToApproval={onRespondToApproval}
+    />
+  );
+});
+
+export const PendingApprovalCard = memo(function PendingApprovalCard({
+  approval,
+  activeThreadEnvironmentId,
+  respondingRequestIds,
+  canOperateThread,
+  onRespondToApproval,
+}: Pick<
+  TimelineRowSharedState,
+  "activeThreadEnvironmentId" | "respondingRequestIds" | "canOperateThread" | "onRespondToApproval"
+> & {
+  approval: PendingApproval;
+}) {
   const m = useMessages();
   const presentation = APPROVAL_PRESENTATION[approval.requestKind];
   // T3 Code's own question reads as the app asking: a plain sentence, then what it names.

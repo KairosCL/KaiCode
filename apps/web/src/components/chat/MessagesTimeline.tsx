@@ -273,6 +273,7 @@ export interface MessagesTimelineHistoryControls {
 
 interface MessagesTimelineProps {
   pendingApprovals?: ReadonlyArray<PendingApproval>;
+  approvalsDocked?: boolean;
   heldApprovalRequestIds?: ReadonlySet<string> | undefined;
   respondingRequestIds?: TimelineRowSharedState["respondingRequestIds"];
   canOperateThread?: boolean;
@@ -422,6 +423,7 @@ export function MessagesTimeline(props: MessagesTimelineProps) {
 
 const ConversationTimeline = memo(function ConversationTimeline({
   pendingApprovals = EMPTY_PENDING_APPROVALS,
+  approvalsDocked = false,
   heldApprovalRequestIds,
   respondingRequestIds = EMPTY_RESPONDING_REQUEST_IDS,
   canOperateThread = false,
@@ -846,7 +848,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
           },
         };
   const matchedApprovalRequestIds = new Set<string>();
-  for (const row of pendingApprovalRequestIds.size > 0 ? rows : []) {
+  for (const row of !approvalsDocked && pendingApprovalRequestIds.size > 0 ? rows : []) {
     const entries =
       row.kind === "work" ? row.groupedEntries : row.kind === "work-live" ? [row.entry] : [];
     for (const entry of entries) {
@@ -854,10 +856,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
       if (item?.type === "approval_request") matchedApprovalRequestIds.add(item.requestId);
     }
   }
-  const unmatchedPendingApprovals = pendingApprovals.filter(
-    (approval) =>
-      isVisiblePendingApproval(approval) && !matchedApprovalRequestIds.has(approval.requestId),
-  );
+  const unmatchedPendingApprovals = approvalsDocked
+    ? EMPTY_PENDING_APPROVALS
+    : pendingApprovals.filter(
+        (approval) =>
+          isVisiblePendingApproval(approval) && !matchedApprovalRequestIds.has(approval.requestId),
+      );
   // Run status/timestamps change per stream event; keep them out of shared row context.
   const runs = useStableHandoffRuns(runsProp);
   const minimapItems = deriveTimelineMinimapItems(rows);
