@@ -26,18 +26,19 @@ export function CollapsibleSectionHeader({
     expanded !== undefined
       ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
       : "select-none",
-    variant === "panel" ? "ps-2 pe-2.5" : "px-2",
+    variant === "panel" ? "ps-2 pe-2.5" : "gap-1.5 px-2 text-2xs font-normal",
     tones[tone].label,
   );
   const content = (
     <>
       <span className="min-w-0 truncate">{children}</span>
+      {variant === "default" && accessory}
       <span
         aria-hidden
         // A header with a trailing count drops its rule so it doesn't read as a leader.
         className={cn("h-px min-w-2 flex-1", tones[tone].line, accessory && "invisible")}
       />
-      {accessory}
+      {variant === "panel" && accessory}
       {expanded !== undefined ? (
         <ChevronDownIcon
           aria-hidden
