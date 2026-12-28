@@ -21,6 +21,13 @@ EXAMPLES = {
 }
 # The same public JWT example occurs in both Electron packages.
 EXAMPLE_JWT = "7f75367e7881255134e1375e723d1dea8ad5f6a4fdb79d938df1f1754a830606"
+# Exact credential assignments in the public T3 v0.1.18 settings tests.
+SETTINGS_TEST_EXAMPLES = {
+    "2cf0ee8bf1ee918a77172ba0702d09ca1228c906415cb69f35623b99593a966a",
+    "2932b838fa1f8ee503937f71b90e68cf5ee2dd47476c51944de2bd22232dec9f",
+    "b88affa739ed46c8a1c5fd6128ca33a42ec66cecd5b1301131737668d55e48b3",
+    "1b79ea74b76de05e2d6fdd2c3831243849501603b8cdaf9e91b2666c9328b684",
+}
 # Match these bundled network constants before individual addresses. The same
 # IP in an SSH command, URL or config must still stop the release.
 NETWORK_CONSTANTS = (
@@ -93,15 +100,22 @@ def scan(root, terms, raw=None):
     if result.returncode != 1:
         raise Blocked("Private identifier detected or private-name scan failed")
     matches = subprocess.run(
-        [*rg, "--no-unicode", "-I", "-o", "-e", NETWORK_PATTERN,
+        [*rg, "--no-unicode", "--with-filename", "--null", "-o", "-e", NETWORK_PATTERN,
          "-e", ENDPOINT, "-e", TAILSCALE.pattern,
          "-e", SENSITIVE, *targets],
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     )
     if matches.returncode not in (0, 1):
         raise Blocked("Endpoint and credential scan failed")
-    for value in matches.stdout.splitlines():
-        if value not in EXAMPLES and hashlib.sha256(value).hexdigest() != EXAMPLE_JWT:
+    settings_test = os.fsencode(root / "apps/server/src/serverSettings.test.ts")
+    remaining = SETTINGS_TEST_EXAMPLES.copy()
+    for line in matches.stdout.splitlines():
+        filename, _, value = line.partition(b"\0")
+        digest = hashlib.sha256(value).hexdigest()
+        if raw is None and filename == settings_test and digest in remaining:
+            remaining.remove(digest)
+            continue
+        if value not in EXAMPLES and digest != EXAMPLE_JWT:
             raise Blocked("Unexpected internal endpoint or credential pattern")
     with tempfile.TemporaryDirectory() as tmp:
         config = Path(tmp, "rules.toml")
@@ -155,8 +169,12 @@ def inspect_asset(path, version, terms):
         if path.name.endswith(".tar.gz"):
             with tarfile.open(path, "r:gz") as archive:
                 archive.extractall(root, filter="data")
-            binary = root / path.name.removesuffix(".tar.gz") / "t3"
-            if binary.is_symlink() or not binary.is_file():
+            # Linux shares the unversioned WSL runtime layout in build-cli-archive.ts.
+            stem = path.name.removesuffix(".tar.gz")
+            if stem == f"t3-{version}-linux-x64":
+                stem = "t3-linux-x64"
+            binary = root / stem / "t3"
+            if binary.parent.is_symlink() or binary.is_symlink() or not binary.is_file():
                 raise Blocked("Missing CLI executable")
             subprocess.run(["rg", "--no-config", "-aFq", version, str(binary)], check=True, stderr=subprocess.DEVNULL)
         else:
