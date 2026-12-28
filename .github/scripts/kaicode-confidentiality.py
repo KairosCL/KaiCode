@@ -163,6 +163,27 @@ def appimage_offset(path):
         return offset
 
 
+def dmg_extract_command(path, version, root, terms):
+    # 7-Zip 23 rejects absolute links. Check the Finder shortcut without creating it.
+    tool = shutil.which("7zz") or shutil.which("7z")
+    if not tool:
+        raise Blocked("7-Zip is required to inspect the DMG")
+    link = f"KaiCode {version} Installer/Applications"
+    target = b"/Applications"
+    check_name(link, terms)
+    args = ["-ssc", "-spd", str(path.resolve()), link]
+    listing = subprocess.check_output(
+        [tool, "l", "-slt", "-ba", *args], stderr=subprocess.DEVNULL,
+    ).decode().splitlines()
+    if ([line for line in listing if line.startswith("Path = ")] != ["Path = " + link]
+            or not any(line.startswith("Mode = l") for line in listing)
+            or f"Size = {len(target)}" not in listing):
+        raise Blocked("Unexpected DMG Applications shortcut")
+    if subprocess.check_output([tool, "x", "-so", *args], stderr=subprocess.DEVNULL) != target:
+        raise Blocked("Unexpected DMG Applications target")
+    return [tool, "x", "-y", "-ssc", "-spd", "-x!" + link, "-o" + str(root), str(path.resolve())]
+
+
 def inspect_asset(path, version, terms):
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -183,8 +204,7 @@ def inspect_asset(path, version, terms):
                 extract = ["unsquashfs", "-no-xattrs", "-d", str(root / "app"),
                            "-o", str(appimage_offset(path)), str(path.resolve())]
             else:
-                extract = [shutil.which("7zz") or shutil.which("7z"), "x", "-y",
-                           "-o" + tmp, str(path.resolve())]
+                extract = dmg_extract_command(path, version, root, terms)
             subprocess.run(
                 extract,
                 check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

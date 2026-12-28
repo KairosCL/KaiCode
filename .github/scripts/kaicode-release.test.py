@@ -44,6 +44,24 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     stage.candidate_head(VERSION, candidate | change)
 
+        followup = {"sha": "new", "parents": [{"sha": "merged"}, {"sha": "fix"}]}
+        commits = {"commits/0123456789ab": candidate, "commits/merged": candidate | {"sha": "merged"}}
+        with (
+            patch.object(stage, "api", side_effect=commits.__getitem__),
+            patch.object(subprocess, "check_output") as diff,
+        ):
+            verifier = b".github/scripts/kaicode-confidentiality.py\0"
+            diff.return_value = verifier
+            self.assertEqual(stage.candidate_head(VERSION, followup), "head")
+            for extra in [b"apps/server/src/main.ts", b".github/workflows/kaicode-release.yml"]:
+                diff.return_value = verifier + extra + b"\0"
+                with self.assertRaises(ValueError):
+                    stage.candidate_head(VERSION, followup)
+            diff.return_value = verifier
+            commits["commits/merged"] = candidate | {"parents": followup["parents"]}
+            with self.assertRaises(ValueError):
+                stage.candidate_head(VERSION, followup)
+
     def test_reject_untrusted_runs_or_missing_assets(self):
         run = {
             "head_repository": {"full_name": stage.REPO}, "head_sha": "head",
@@ -174,6 +192,24 @@ class ReleaseTests(unittest.TestCase):
             guard.scan(self.root, ["labs"])
         with self.assertRaises(guard.Blocked):
             guard.check_name("data/labs.json", ["labs"])
+
+    def test_only_the_verified_finder_shortcut_is_excluded(self):
+        path = self.root / "KaiCode.dmg"
+        link = f"KaiCode {VERSION} Installer/Applications"
+        listing = f"Path = {link}\nSize = 13\nMode = lrwxr-xr-x\n".encode()
+        with patch.object(shutil, "which", return_value="7z"), patch.object(subprocess, "check_output") as read:
+            read.side_effect = [listing, b"/Applications"]
+            command = guard.dmg_extract_command(path, VERSION, self.root, [])
+            self.assertEqual([arg for arg in command if arg.startswith("-x")], ["-x!" + link])
+            for entry, target in [
+                (listing, b"/ApplicationX"),
+                (listing.replace(b"lrwx", b"-rwx"), b"/Applications"),
+                (listing * 2, b"/Applications"),
+                (b"", b"/Applications"),
+            ]:
+                read.side_effect = [entry, target]
+                with self.assertRaises(guard.Blocked):
+                    guard.dmg_extract_command(path, VERSION, self.root, [])
 
     def test_appimage_uses_elf_table_instead_of_first_magic_string(self):
         path = self.root / "KaiCode-x86_64.AppImage"
