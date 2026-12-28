@@ -7,7 +7,11 @@ import type { ServerProvider } from "@t3tools/contracts/server";
 import { UsageLimitSourceId } from "@t3tools/contracts/usageLimitSourceId";
 import { describe, expect, it } from "vite-plus/test";
 
-import { poolSources, resolveThreadDetailsLimits } from "./ThreadDetailsUsage.logic";
+import {
+  modelPickerLimit,
+  poolSources,
+  resolveThreadDetailsLimits,
+} from "./ThreadDetailsUsage.logic";
 
 const now = Date.parse("2026-10-30T12:00:00.000Z");
 const checkedAt = "2026-10-30T11:59:00.000Z";
@@ -123,4 +127,26 @@ describe("resolveThreadDetailsLimits", () => {
       rows: [{ label: "Session", left: 70, accounts: 1, from: { hubs: ["Hub"], signedIn: false } }],
     });
   });
+});
+
+it("shows the tightest current limit for the selected login and model only", () => {
+  const session = limitsAt(30).windows[0]!;
+  const provider = claudeInstance({
+    checkedAt,
+    windows: [
+      session,
+      { ...session, id: "seven_day_opus", label: "Opus", usedPercent: 95 },
+      { ...session, id: "expired", usedPercent: 100, resetsAt: checkedAt },
+      { ...session, id: "other", usedPercent: 100, modelIds: ["other"] },
+    ],
+  });
+  const providers = [
+    provider,
+    { ...claudeInstance(limitsAt(100)), instanceId: ProviderInstanceId.make("other") },
+  ];
+  expect(modelPickerLimit(provider, "claude-opus", providers, [], now)?.left).toBe(5);
+  expect(modelPickerLimit(provider, "claude-sonnet", providers, [], now)?.left).toBe(70);
+  expect(
+    modelPickerLimit(claudeInstance(unsupported), "claude-opus", providers, [], now),
+  ).toBeNull();
 });

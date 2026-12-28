@@ -27,6 +27,9 @@ import {
   type RefObject,
 } from "react";
 import { ChevronRightIcon } from "lucide-react";
+import { useServerConfigs } from "../../state/entities";
+import { useNowMinute } from "../../hooks/useNowMinute";
+import { modelPickerLimit } from "./ThreadDetailsUsage.logic";
 import { ModelListRow } from "./ModelListRow";
 import { ModelPickerSidebar } from "./ModelPickerSidebar";
 import { useProviderWorkspaceSnapshotRefresh } from "./useProviderWorkspaceSnapshotRefresh";
@@ -398,6 +401,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   useLayoutEffect(() => registerModelPickerContent(view.document), [view]);
   const highlightedModelKeyRef = useRef<string | null>(null);
   const { favorites } = useEnvironmentModelPreferences(props.environmentId);
+  const configs = useServerConfigs();
+  const sources = props.environmentId
+    ? configs.get(props.environmentId)?.usageLimitSources
+    : undefined;
+  const providers = instanceEntries.map((entry) => entry.snapshot);
+  const now = Date.parse(`${useNowMinute()}:00Z`);
   const activeEntry = props.instanceEntries.find(
     (entry) => entry.instanceId === props.activeInstanceId,
   );
@@ -1256,6 +1265,17 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     showNewBadge={model.badge === "new"}
                     unavailable={model.isUnavailable === true}
                     notice={model.notice}
+                    limit={
+                      model.isUnavailable || disabledReason
+                        ? null
+                        : modelPickerLimit(
+                            entryByInstanceId.get(model.instanceId)?.snapshot,
+                            model.slug,
+                            providers,
+                            sources ?? [],
+                            now,
+                          )
+                    }
                     jumpLabel={modelJumpLabelByKey.get(modelKey) ?? null}
                     disabledReason={disabledReason}
                     onToggleFavorite={toggleFavorite}

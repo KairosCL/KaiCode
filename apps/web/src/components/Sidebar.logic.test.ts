@@ -49,11 +49,18 @@ import {
   adjacentGroupMembers,
   placePinnedGroups,
 } from "@t3tools/client-runtime/state/thread-groups";
-import { EnvironmentId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import {
+  EnvironmentId,
+  ProjectId,
+  RunId,
+  RuntimeRequestId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import { DEFAULT_INTERACTION_MODE, DEFAULT_RUNTIME_MODE, type Thread } from "../types";
 import { makeThreadFixture, type ThreadFixtureOverrides } from "../test-fixtures";
+import { requestPreviewText } from "./sidebar/sidebarRequestPreview";
 import { resolveSidebarRouteReveal } from "./sidebar/routeReveal";
 
 const localEnvironmentId = EnvironmentId.make("environment-local");
@@ -125,6 +132,36 @@ it("distinguishes approval types from the thread summary alone", () => {
   expect(sidebarApprovalLabel("permission")).toBe("App permission approval");
   expect(sidebarApprovalLabel("mcp-elicitation")).toContain("MCP");
   expect(sidebarApprovalLabel(undefined)).toBe("Pending Approval");
+});
+
+it("limits request previews to the question or a recognized command without its arguments", () => {
+  const base = {
+    requestId: RuntimeRequestId.make("preview"),
+    createdAt: "2026-03-09T10:00:00Z",
+    responseCapability: "live" as const,
+  };
+  const command = (detail: string) =>
+    requestPreviewText({ ...base, requestKind: "command", detail });
+  expect(command("vp test run")).toBe("vp test run");
+  expect(command("git push origin main")).toBe("git push …");
+  expect(command("env run")).toBeNull();
+  const ask = (question: string) =>
+    requestPreviewText({
+      ...base,
+      dismissible: false,
+      questions: [
+        {
+          id: "q",
+          header: "Setup",
+          question,
+          options: [],
+          multiSelect: false,
+          initialAnswer: "Private draft",
+        },
+      ],
+    });
+  expect(ask("Which branch?")).toBe("Which branch?");
+  expect(ask("Which API key?")).toBeNull();
 });
 
 describe("sidebarInboxRank", () => {

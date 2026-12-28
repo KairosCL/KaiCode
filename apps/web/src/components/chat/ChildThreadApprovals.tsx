@@ -17,6 +17,7 @@ import { useEnvironmentScope } from "../../state/session";
 import { childThreadApprovalsAtom, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ApprovalText } from "./ApprovalText";
+import { usePublishRequestPreview } from "../sidebar/sidebarRequestPreview";
 import { InlineButton } from "../ui/button";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
@@ -35,6 +36,7 @@ function ChildApproval({
   const [responding, setResponding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { approval } = entry;
+  usePublishRequestPreview(entry.thread, approval);
   const childLink = (
     <InlineButton onClick={() => onOpenThread(entry.thread.threadId, entry.thread.environmentId)}>
       {entry.title}

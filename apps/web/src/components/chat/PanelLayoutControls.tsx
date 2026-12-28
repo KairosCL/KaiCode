@@ -15,6 +15,8 @@ import { requestWorkspaceContentFocus } from "~/lib/workspaceFocus";
 import type { ThreadPanelPresentation } from "../../rightPanelLayout";
 import { PopoverCreateHandle, PopoverTrigger } from "../ui/popover";
 import { useMobileSidebarSheetMounted } from "../ui/sidebar";
+import { usePanelHintsVisible } from "../Sidebar.logic";
+import { Kbd } from "../ui/kbd";
 import { Toggle } from "../ui/toggle";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { preloadThreadTerminalDrawer } from "../PersistentThreadTerminals";
@@ -60,6 +62,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
 }: PanelLayoutControlsProps) {
   const gt = useGT();
   const ownerDocument = useOwnerWindow().document;
+  const showHints = usePanelHintsVisible();
   const closeFromPanelByPointer = useRef(false);
   const threadPanelToggle = (
     <Toggle
@@ -93,9 +96,34 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
 
   return (
     <div
-      className="flex h-full shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
+      className="relative flex h-full shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
       data-panel-layout-controls
     >
+      {showHints ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-full flex gap-1 rounded-md bg-popover p-1 whitespace-nowrap shadow-sm ring-1 ring-border empty:hidden"
+        >
+          {showThreadPanelControl && threadPanelShortcutLabel ? (
+            <Kbd>
+              <SquareMenuIcon />
+              {threadPanelShortcutLabel}
+            </Kbd>
+          ) : null}
+          {showTerminalControl && terminalAvailable && terminalShortcutLabel ? (
+            <Kbd>
+              <PanelBottomIcon />
+              {terminalShortcutLabel}
+            </Kbd>
+          ) : null}
+          {showRightPanelControl && rightPanelAvailable && rightPanelShortcutLabel ? (
+            <Kbd>
+              <PanelRightIcon />
+              {rightPanelShortcutLabel}
+            </Kbd>
+          ) : null}
+        </div>
+      ) : null}
       {showThreadPanelControl ? threadPanelControl : null}
       {showTerminalControl ? (
         <SharedTooltipTrigger

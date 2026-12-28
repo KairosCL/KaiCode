@@ -47,7 +47,7 @@ import {
   type ThreadSortInput,
 } from "@t3tools/client-runtime/state/thread-sort";
 import type { SidebarThreadSummary, Thread } from "../types";
-import { normalizeSearchText } from "../lib/utils";
+import { isMacPlatform, normalizeSearchText } from "../lib/utils";
 import { isLatestRunSettled } from "../session-logic";
 import { THREAD_STATUS_TEXT } from "@t3tools/client-runtime/state/thread-activity-announcement";
 import { observeIntersection } from "../lib/observeIntersection";
@@ -1029,6 +1029,23 @@ export function useThreadJumpHintsVisible(
         context: threadShortcutContext(routeThreadRef),
       }),
   );
+}
+
+function panelHintsVisible() {
+  const { ctrlKey, metaKey, altKey, shiftKey } = shortcutModifierStore.getSnapshot();
+  return (
+    threadJumpModifierHold.getSnapshot() &&
+    (isMacPlatform(navigator.platform) ? metaKey && !ctrlKey : ctrlKey && !metaKey) &&
+    !altKey &&
+    !shiftKey &&
+    !isTerminalFocused() &&
+    !isRecentThreadSwitcherOpen() &&
+    !isModelPickerOpen()
+  );
+}
+
+export function usePanelHintsVisible() {
+  return React.useSyncExternalStore(subscribeToThreadJumpHintInputs, panelHintsVisible);
 }
 
 export function sidebarApprovalLabel(

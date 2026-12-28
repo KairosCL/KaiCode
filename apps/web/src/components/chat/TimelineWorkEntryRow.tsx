@@ -195,7 +195,7 @@ export function ThreadReadLabel({
   const dir = textDirection(label.title);
   const linkProps = {
     className:
-      "min-w-0 truncate rounded-sm text-foreground underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring",
+      "min-w-0 truncate rounded-sm text-(--context-chip-thread) underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring",
     onClick: stopRowToggle,
     onKeyDown: stopRowToggle,
     dir,
@@ -697,7 +697,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         : showFailedIndicator
           ? failedToolIconClassName
           : workEntry.tone === "tool"
-            ? "text-icon-muted"
+            ? "text-(--context-chip-skill)"
             : toneIconClassName,
   );
   const headingClass = showWarningIndicator

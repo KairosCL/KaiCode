@@ -271,6 +271,8 @@ it("keeps unrelated projects filtered out when a thread outside the filter opens
 
   await using screen = await render(sidebar());
   await expect.element(screen.getByText("Thread 0").first()).toBeInTheDocument();
+  const row = () => screen.getByText("Thread 0").first().element().closest("[data-thread-item]");
+  expect(row()?.textContent).not.toContain("web");
   await expect.element(screen.getByText("Thread 1")).not.toBeInTheDocument();
   await expect.element(screen.getByText("Thread 2")).not.toBeInTheDocument();
 
@@ -280,6 +282,7 @@ it("keeps unrelated projects filtered out when a thread outside the filter opens
   });
   await screen.rerender(sidebar());
   await expect.element(screen.getByText("Thread 1").first()).toBeInTheDocument();
+  expect(row()?.textContent).toContain("web");
   expect(useUiStateStore.getState().sidebarProjectScopeKeys).not.toEqual([]);
   await expect.element(screen.getByText("Thread 2")).not.toBeInTheDocument();
 });

@@ -1334,7 +1334,12 @@ it("offers a pending command once at the composer and answers only its request",
   await expect.element(approve).toBeEnabled();
   await expect.element(page.getByText("Thinking", { exact: true })).not.toBeInTheDocument();
   expect(approve.element().closest("[data-chat-composer-stack]")?.textContent).toContain(prompt);
-  expect(document.querySelector("[data-thread-item]")?.textContent).not.toContain(prompt);
+  const pendingRow = page
+    .getByTestId("sidebar-row-card")
+    .getByText("Check the release candidate", { exact: true });
+  await vi.waitFor(() =>
+    expect(pendingRow.element().closest("[data-thread-item]")?.textContent).toContain(prompt),
+  );
   const timeline = document.querySelector<HTMLElement>("[data-timeline-root]")!;
   await router.navigate({ to: "/settings/general" });
   await expect.element(page.getByRole("dialog", { name: "Settings" })).toBeVisible();

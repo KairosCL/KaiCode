@@ -12,6 +12,9 @@ import {
   displayLimitWindows,
   hubRoutes,
   instanceHubs,
+  planUsageWindows,
+  remainingPercent,
+  windowLimitsModel,
   sortUsageWindows,
   type LimitPoolWindow,
 } from "@t3tools/shared/usageLimits";
@@ -50,6 +53,52 @@ export function resolveThreadDetailsLimits(
   if (limitsNotice(own) === null || hubs.length === 0) return { kind: "instance", limits: own };
   // An instance sent to a hub reads no limits of its own; its hub pools the accounts it spends.
   return hubPool(provider.driver, model, providers, hubs, now) ?? { kind: "instance", limits: own };
+}
+
+export function modelPickerLimit(
+  provider: ServerProvider | undefined,
+  model: string,
+  providers: readonly ServerProvider[],
+  sources: UsageLimitSourceSnapshots,
+  now: number,
+) {
+  const limits = provider?.usageLimits;
+  if (!provider || !limits) return null;
+  // The common case uses the workspace snapshot directly. Only a hub needs account routing.
+  const own = limitsNotice(limits) === null;
+  const pool =
+    !own && instanceHubs(provider, sources).length > 0
+      ? resolveThreadDetailsLimits(provider.instanceId, model, providers, sources, now)
+      : null;
+  const windows = own
+    ? planUsageWindows(provider.driver, limits.windows)
+    : pool?.kind === "pool"
+      ? pool.windows
+      : [];
+  let tightest: { label: string; left: number } | null = null;
+  for (const window of windows) {
+    const members = "members" in window ? window.members.map((member) => member.window) : [window];
+    if (
+      members.some(
+        (entry) =>
+          (entry.resetsAt && Date.parse(entry.resetsAt) <= now) ||
+          entry.overageAllowed ||
+          !windowLimitsModel(entry, model) ||
+          (entry.modelIds && !entry.modelIds.includes(model)) ||
+          (entry.providerIds && !entry.providerIds.includes(model.split("/")[0]!)) ||
+          (entry.id === "monthly_spend" &&
+            windows.some(({ id }) => id === "five_hour" || id === "seven_day")) ||
+          (entry.id.startsWith("go_") && !model.startsWith("opencode-go/")) ||
+          (entry.id.startsWith("gemini-") && !model.startsWith("gemini-")) ||
+          (entry.id.startsWith("3p-") && !/^(claude|gpt)-/.test(model)) ||
+          (entry.id === "autoPercentUsed" && !/^(auto|default|grok|composer)/.test(model)),
+      )
+    )
+      continue;
+    const left = "members" in window ? window.remainingPercent : remainingPercent(window);
+    if (tightest === null || left < tightest.left) tightest = { label: window.label, left };
+  }
+  return tightest;
 }
 
 export function resolveThreadHttpQuotas(

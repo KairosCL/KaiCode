@@ -644,7 +644,7 @@ function LiveActivityContent({
                 ? failedToolIconClassName
                 : highlighted
                   ? "text-foreground"
-                  : "text-icon-muted",
+                  : "text-(--context-chip-skill)",
             )}
             role={announceFailure ? "img" : undefined}
             aria-label={announceFailure ? gt`Tool call failed` : undefined}
@@ -837,7 +837,10 @@ function WorkGroupHeader(props: {
         <ToolActivityIconView
           icon={props.toolIcon}
           fallbackName={props.iconName}
-          className="size-4 shrink-0 stroke-2 text-icon-muted"
+          className={cn(
+            "size-4 shrink-0 stroke-2",
+            props.failed ? failedToolIconClassName : "text-(--context-chip-skill)",
+          )}
           muted
         />
       }

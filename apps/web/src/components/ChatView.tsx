@@ -9,6 +9,7 @@ import { resolveThreadOrigin } from "@t3tools/client-runtime/thread-origin";
 import { useThreadTitle } from "../state/threadTitles";
 import { PendingApprovalCard } from "./chat/TimelinePendingApprovalRow";
 import { SecretRequestCard } from "./chat/SecretRequestCard";
+import { usePublishRequestPreview } from "./sidebar/sidebarRequestPreview";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
 import {
   draftRuntimeModeLimitsInstance,
@@ -760,6 +761,15 @@ export default function ChatView(props: ChatViewProps) {
   const serverPendingRequests = useThreadStructureValue(
     routeThreadDetailRef,
     selectPendingRequests,
+  );
+  const pending = serverThreadShell?.source.pendingRuntimeRequest;
+  usePublishRequestPreview(
+    routeThreadRef,
+    !pending || pending.userOnly
+      ? undefined
+      : pending.kind === "user_input"
+        ? serverPendingRequests?.userInputs.find((request) => request.requestId === pending.id)
+        : serverPendingRequests?.approvals.find((request) => request.requestId === pending.id),
   );
   const promptRef = useRef("");
   const localComposerRef = useRef<ChatComposerHandle | null>(null);

@@ -34,6 +34,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
   showNewBadge?: boolean;
   unavailable?: boolean;
   notice?: string | undefined;
+  limit?: { label: string; left: number } | null;
   jumpLabel?: string | null;
   disabledReason?: string | null;
   onToggleFavorite: (instanceId: ProviderInstanceId, slug: string) => void;
@@ -117,6 +118,14 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
+        {props.limit ? (
+          <SharedTooltipTrigger
+            render={<span className="text-xs tabular-nums text-muted-foreground" />}
+            label={gt`${{ label: props.limit.label }}: ${{ left: props.limit.left }}% left`}
+          >
+            {gt`${{ left: props.limit.left }}% left`}
+          </SharedTooltipTrigger>
+        ) : null}
         <SharedTooltipTrigger
           render={
             <Button

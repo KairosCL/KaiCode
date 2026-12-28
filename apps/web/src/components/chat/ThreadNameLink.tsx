@@ -43,7 +43,7 @@ export function ThreadNameLink(props: {
       }
       label={known ? gt`Open thread ${{ title: known }}` : gt`Open thread`}
     >
-      <span className="truncate" dir={textDirection(title)}>
+      <span className="truncate text-(--context-chip-thread)" dir={textDirection(title)}>
         {title}
       </span>
     </SharedTooltipTrigger>

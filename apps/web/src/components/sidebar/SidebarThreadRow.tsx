@@ -142,7 +142,8 @@ import {
   snoozeWakeLabel,
   type SnoozePreset,
 } from "../Sidebar.snooze";
-import { useQuietThreadShell } from "../../state/entities";
+import { requestPreviewAtom } from "./sidebarRequestPreview";
+import { useChildThreadInputs, useQuietThreadShell } from "../../state/entities";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
@@ -874,6 +875,42 @@ export function ThreadTopStatusLabel(props: {
         </span>
       ) : null}
     </span>
+  );
+}
+
+function RequestPreview(props: {
+  threadRef: ScopedThreadRef;
+  delegated: boolean;
+  input: boolean;
+  request: SidebarThreadSummary["source"]["pendingRuntimeRequest"];
+}) {
+  const gt = useGT();
+  const messages = useMessages();
+  const children = useChildThreadInputs(props.delegated ? props.threadRef : null);
+  const child = children.find((entry) => entry.hasPendingApprovals !== props.input);
+  const childRef = child ? scopeThreadRef(child.environmentId, child.id) : null;
+  const childShell = useQuietThreadShell(childRef);
+  const request = props.delegated ? childShell?.source.pendingRuntimeRequest : props.request;
+  const preview = useAtomValue(requestPreviewAtom(childRef ?? props.threadRef, request?.id));
+  const label =
+    props.delegated && !child
+      ? props.input
+        ? gt`Subagent needs input`
+        : gt`Subagent needs approval`
+      : props.input
+        ? gt`Awaiting Input`
+        : sidebarApprovalLabel(request?.kind, messages);
+  return (
+    <>
+      {child ? (
+        <span className="max-w-[40%] truncate font-medium text-(--context-chip-thread)">
+          {child.title}
+        </span>
+      ) : null}
+      <span className="block min-w-0 truncate text-xs text-secondary-label">
+        {request?.userOnly ? label : (preview ?? label)}
+      </span>
+    </>
   );
 }
 
@@ -1853,7 +1890,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         },
   );
   const middleFolds = resolvedLines.middle === null;
-  const requestKind = thread.source.pendingRuntimeRequest?.kind;
   const subagentRequest =
     status === "approval"
       ? !thread.hasPendingApprovals && thread.pendingSubagentRequest === "approval"
@@ -1892,15 +1928,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           tokensFor("bottom").filter(({ id }) => id === "projectIcon" || id === "projectName"),
         )}
       {previewRequest ? (
-        <span className="block min-w-0 truncate text-xs text-secondary-label">
-          {subagentRequest
-            ? status === "input"
-              ? gt`Subagent needs input`
-              : gt`Subagent needs approval`
-            : status === "input"
-              ? gt`Awaiting Input`
-              : sidebarApprovalLabel(requestKind, messages)}
-        </span>
+        <RequestPreview
+          threadRef={threadRef}
+          delegated={subagentRequest}
+          input={status === "input"}
+          request={thread.source.pendingRuntimeRequest}
+        />
       ) : (
         renderLine("bottom", tokensFor("bottom"))
       )}

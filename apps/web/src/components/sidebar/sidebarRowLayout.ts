@@ -12,10 +12,24 @@ const compact = {
 
 export const DEFAULT_SIDEBAR_ROW_LAYOUT = rows.resolveSidebarRowLayout({}, compact);
 
-export function resolveSidebarRowLayout(stored: rows.StoredSidebarRowLayout) {
+const singleProjectLayout = rows.resolveSidebarRowLayout(
+  {},
+  {
+    ...compact,
+    bottom: DEFAULT_STORED_SIDEBAR_ROW_LAYOUT.bottom,
+    hidden: [...compact.hidden, "projectIcon", "projectName"],
+  },
+);
+
+export function resolveSidebarRowLayout(
+  stored: rows.StoredSidebarRowLayout,
+  singleProject = false,
+) {
   // Keep the original placement of omitted items in older, partially saved layouts.
   return Object.keys(stored).length === 0
-    ? DEFAULT_SIDEBAR_ROW_LAYOUT
+    ? singleProject
+      ? singleProjectLayout
+      : DEFAULT_SIDEBAR_ROW_LAYOUT
     : rows.resolveSidebarRowLayout(stored);
 }
 
