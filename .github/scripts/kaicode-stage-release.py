@@ -1,4 +1,4 @@
-"""Select existing PR artifacts whose merge tree matches the current kaicode commit."""
+"""Verify PR artifacts against kaicode, allowing one verifier-only follow-up merge."""
 
 import hashlib
 import json
@@ -13,6 +13,11 @@ import zipfile
 from pathlib import Path
 
 REPO = "KairosCL/KaiCode"
+VERIFIER_FILES = {
+    b".github/scripts/kaicode-confidentiality.py",
+    b".github/scripts/kaicode-stage-release.py",
+    b".github/scripts/kaicode-release.test.py",
+}
 VERSION = re.compile(r"([0-9]+\.[0-9]+\.[0-9]+)-kaicode\.g([0-9a-f]{12})")
 WORKFLOWS = {
     ".github/workflows/kaicode-linux-appimage.yml": {
@@ -41,10 +46,20 @@ def candidate_head(version, target):
     if not match:
         raise ValueError("Expected a version like 0.1.17-kaicode.g0123456789ab")
     candidate = api(f"commits/{match[2]}")
+    # A verifier fix may follow the build. Still require the original merge tree and both parents.
+    if len(target["parents"]) == 2 and candidate["parents"] != target["parents"]:
+        previous = target["parents"][0]["sha"]
+        changed = subprocess.check_output([
+            "git", "diff", "--no-renames", "--ignore-submodules=none", "--name-only", "-z",
+            previous, target["sha"], "--",
+        ])
+        if not changed or set(changed.rstrip(b"\0").split(b"\0")) - VERIFIER_FILES:
+            raise ValueError("Only release verifier changes may follow the build")
+        target = api(f"commits/{previous}")
     if (not candidate["sha"].startswith(match[2]) or len(candidate["parents"]) != 2
             or candidate["commit"]["tree"]["sha"] != target["commit"]["tree"]["sha"]
             or candidate["parents"] != target["parents"]):
-        raise ValueError("Candidate must match the merged tree and parents of kaicode HEAD")
+        raise ValueError("Candidate must match the original merge tree and parents")
     return candidate["parents"][1]["sha"]
 
 
