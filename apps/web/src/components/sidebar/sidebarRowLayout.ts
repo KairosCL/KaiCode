@@ -3,22 +3,19 @@ import { DEFAULT_STORED_SIDEBAR_ROW_LAYOUT } from "@t3tools/shared/sidebarRowLay
 
 export * from "@t3tools/client-runtime/thread-row-layout";
 
+const projectItems = ["projectIcon", "projectName"] as const;
 const compact = {
   ...DEFAULT_STORED_SIDEBAR_ROW_LAYOUT,
   top: ["title", "time"],
   middle: [],
-  bottom: ["projectIcon", "projectName", ...DEFAULT_STORED_SIDEBAR_ROW_LAYOUT.bottom],
+  bottom: [...projectItems, ...DEFAULT_STORED_SIDEBAR_ROW_LAYOUT.bottom],
 };
 
 export const DEFAULT_SIDEBAR_ROW_LAYOUT = rows.resolveSidebarRowLayout({}, compact);
 
-const singleProjectLayout = rows.resolveSidebarRowLayout(
-  {},
-  {
-    ...compact,
-    bottom: DEFAULT_STORED_SIDEBAR_ROW_LAYOUT.bottom,
-    hidden: [...compact.hidden, "projectIcon", "projectName"],
-  },
+const singleProjectLayout = projectItems.reduce(
+  rows.withoutSidebarRowItem,
+  DEFAULT_SIDEBAR_ROW_LAYOUT,
 );
 
 export function resolveSidebarRowLayout(
@@ -26,11 +23,8 @@ export function resolveSidebarRowLayout(
   singleProject = false,
 ) {
   // Keep the original placement of omitted items in older, partially saved layouts.
-  return Object.keys(stored).length === 0
-    ? singleProject
-      ? singleProjectLayout
-      : DEFAULT_SIDEBAR_ROW_LAYOUT
-    : rows.resolveSidebarRowLayout(stored);
+  if (Object.keys(stored).length > 0) return rows.resolveSidebarRowLayout(stored);
+  return singleProject ? singleProjectLayout : DEFAULT_SIDEBAR_ROW_LAYOUT;
 }
 
 export const isDefaultSidebarRowLayout = (layout: rows.SidebarRowLayout) =>
