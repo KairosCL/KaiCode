@@ -3,7 +3,10 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import struct
+import subprocess
+import tarfile
 import tempfile
 import unittest
 import zipfile
@@ -85,6 +88,44 @@ class ReleaseTests(unittest.TestCase):
         with patch.dict(os.environ, {"KAICODE_PRIVATE_TERMS": ""}):
             with self.assertRaises(guard.Blocked):
                 guard.main()
+
+    def test_settings_examples_are_only_allowed_in_the_original_test_source(self):
+        relative = Path("apps/server/src/serverSettings.test.ts")
+        test = self.root / relative
+        test.parent.mkdir(parents=True)
+        shutil.copyfile(Path(__file__).resolve().parents[2] / relative, test)
+        terms = ["private-example.invalid"]
+        guard.scan(self.root, terms)
+        archive = self.root / "package"
+        archive.touch()
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.root, terms, raw=archive)
+        moved = test.rename(test.with_name("other.test.ts"))
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.root, terms)
+        moved.rename(test)
+        with test.open("ab") as stream:
+            stream.write(b'\npassword="' + b"x" * 20 + b'"\n')
+        with self.assertRaises(guard.Blocked):
+            guard.scan(self.root, terms)
+
+    def test_cli_archive_layout_and_version(self):
+        for platform, directory in [
+            ("linux-x64", "t3-linux-x64"),
+            ("darwin-arm64", f"t3-{VERSION}-darwin-arm64"),
+        ]:
+            path = self.root / f"t3-{VERSION}-{platform}.tar.gz"
+            def pack(content):
+                with tarfile.open(path, "w:gz") as archive:
+                    entry = tarfile.TarInfo(directory + "/t3")
+                    entry.size = len(content)
+                    archive.addfile(entry, io.BytesIO(content))
+
+            pack(VERSION.encode())
+            guard.inspect_asset(path, VERSION, ["private-example.invalid"])
+            pack(b"wrong version")
+            with self.assertRaises(subprocess.CalledProcessError):
+                guard.inspect_asset(path, VERSION, ["private-example.invalid"])
 
     def test_binary_and_local_files_are_checked_without_echoing_matches(self):
         marker = "private-example.invalid"
