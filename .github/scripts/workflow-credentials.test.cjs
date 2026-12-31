@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
+const { readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { test } = require("node:test");
 
@@ -20,6 +20,23 @@ test("KaiCode checks run on PRs without a write token or retained credentials", 
     .filter((step) => step.startsWith("actions/checkout@"));
   assert.equal(checkouts.length, 1);
   assert.match(checkouts[0], /^ +persist-credentials: false$/m);
+});
+
+// Workflows added by a T3 sync merge without conflicts and start enabled.
+test("only reviewed workflows ship in the fork", () => {
+  assert.deepEqual(
+    readdirSync(join(__dirname, "../workflows")).sort(),
+    [
+      "ci.yml",
+      "kaicode-ci.yml",
+      "kaicode-cli.yml",
+      "kaicode-linux-appimage.yml",
+      "kaicode-macos-dmg.yml",
+      "kaicode-release.yml",
+      "kaicode-upstream.yml",
+    ],
+    "Delete the unexpected workflow, or review its triggers and permissions and list it here.",
+  );
 });
 
 test("a version override rewrites only the app version", () => {
