@@ -46,7 +46,7 @@ A few things to know before your first launch:
 
 - The macOS app is not notarized, so macOS blocks it the first time until you allow it in System Settings → Privacy & Security.
 - KaiCode shares T3 Code's data folder, `~/.t3`. If you already use T3 Code, back it up first. On the command line you can keep them apart with `--base-dir`.
-- The command is still `t3`. Skip `t3 update`, because it downloads T3 Code's official build. Get new KaiCode versions from Releases instead.
+- KaiCode does not update itself. Get new versions from Releases. The command is still `t3`, but `t3 update` only links there.
 
 ## Contributing
 
