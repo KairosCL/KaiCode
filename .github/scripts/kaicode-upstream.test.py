@@ -6,11 +6,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location(
-    "upstream", Path(__file__).with_name("kaicode-upstream.py")
-)
-upstream = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(upstream)
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(f"{name}.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+upstream = load("kaicode-upstream")
+upstream_sync = load("kaicode-upstream-sync")
 
 
 class UpstreamTests(unittest.TestCase):
@@ -88,6 +93,59 @@ class UpstreamTests(unittest.TestCase):
             upstream.report("v1.0.0", "v1.1.0-nightly", [])
         with self.assertRaises(subprocess.CalledProcessError):
             upstream.report("v1.0.0", "v2.0.0", [])
+
+
+class SyncTests(unittest.TestCase):
+    CATALOG = "apps/web/src/i18n/translations/es.json"
+
+    setUp = UpstreamTests.setUp
+    git = UpstreamTests.git
+    commit = UpstreamTests.commit
+
+    def tree(self, tag, files, parent=None):
+        """Commit exactly these files."""
+        self.git("rm", "-r", "--quiet", "--cached", "--ignore-unmatch", ".")
+        for path, content in files.items():
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+            Path(path).write_text(content)
+            self.git("add", "--", path)
+        self.base = parent or self.base
+        return self.commit(tag, "same", "unchanged.txt")
+
+    def test_settles_catalogs_and_workflows_and_leaves_real_conflicts(self):
+        flow, new_flow = ".github/workflows/release.yml", ".github/workflows/deploy.yml"
+        base = self.tree("base", {
+            self.CATALOG: '{\n  "a": "A",\n  "gone": "T3 Code",\n  "z": "Z"\n}\n',
+            flow: "one", "app.ts": "one", "lib.ts": "one",
+        })
+        fork = self.tree("fork", {
+            self.CATALOG: '{\n  "a": "A",\n  "z": "Z",\n  "ours": ["KaiCode ", ["n"]]\n}\n',
+            "app.ts": "KaiCode",
+        }, base)
+        target = self.tree("target", {
+            self.CATALOG: '{\n  "a": "B",\n  "gone": "T3 Code",\n  "z": "Z",\n  "new": "N"\n}\n',
+            flow: "two", new_flow: "new", "app.ts": "T3", "lib.ts": "two",
+        }, base)
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("update-ref", "HEAD", fork)
+        self.git("reset", "--hard", "--quiet")
+        self.git("clean", "-fdq")
+
+        deleted, added, remaining = upstream_sync.sync(target)
+
+        self.assertEqual((deleted, added), ([flow], [new_flow]))
+        # A deletion outside .github can hide a change the fork needs, so it stays for review.
+        self.assertEqual(remaining, ["app.ts", "lib.ts"])
+        self.assertEqual(
+            Path(self.CATALOG).read_text(),
+            '{\n  "a": "B",\n  "z": "Z",\n  "new": "N",\n  "ours": ["KaiCode ", ["n"]]\n}\n',
+        )
+        self.assertEqual(self.git("rev-parse", "HEAD"), fork)
+
+    def test_a_translation_changed_on_both_sides_stays_a_conflict(self):
+        one = '{\n  "a": "%s"\n}\n'
+        self.assertIsNone(upstream_sync.merge_catalog(one % "A", one % "B", one % "C"))
 
 
 if __name__ == "__main__":
