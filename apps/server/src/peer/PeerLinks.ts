@@ -230,6 +230,11 @@ const probeFailure = (
   }
   if (HttpClientError.isHttpClientError(error) && error.reason._tag === "TransportError") {
     const code = connectionCode(error.reason.cause);
+    if (code === "ENOTFOUND" && isTailnetHost(new URL(origin).hostname)) {
+      return unreachable(
+        `Could not resolve the hostname for ${origin} (${code}). Check the device name, Tailscale connection and MagicDNS settings.`,
+      );
+    }
     return unreachable(
       code === undefined ? `${origin} did not answer.` : `${origin} did not answer (${code}).`,
     );
