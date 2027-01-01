@@ -30,12 +30,7 @@ import {
   releasePackageFiles,
   updateReleasePackageVersions,
 } from "./update-release-package-versions.ts";
-import { applyWebBrandAssets } from "./apply-web-brand-assets.ts";
-import {
-  BRAND_ASSET_PATHS,
-  resolveWebAssetBrandForChannel,
-  type WebAssetBrand,
-} from "./lib/brand-assets.ts";
+import { BRAND_ASSET_PATHS } from "./lib/brand-assets.ts";
 import { getDefaultBuildArch } from "./lib/build-target-arch.ts";
 import {
   findInlinedExternalPackages,
@@ -2902,10 +2897,6 @@ export function isDesktopPreviewVersion(version: string): boolean {
   return /-pr\./.test(version) || /-preview\.\d{8}\.\d+$/.test(version);
 }
 
-export function resolveDesktopWebAssetBrand(version: string): WebAssetBrand {
-  return resolveWebAssetBrandForChannel(resolveDesktopUpdateChannel(version));
-}
-
 export function resolveDesktopBuildIconAssets(version: string): DesktopBuildIconAssets {
   const nightly = resolveDesktopUpdateChannel(version) === "nightly";
   return {
@@ -3012,9 +3003,11 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   };
   // Missing publish config infers a GitHub feed from tokens; staging has no repository, so manifest generation would crash.
   buildConfig.publish = null;
-  // Ad hoc Mac builds are installed manually. Keep the updater dormant even with a GitHub remote.
+  // KaiCode releases have no update feed: people install ad hoc Mac builds and AppImages by hand.
+  // Keep the updater dormant even with a GitHub remote.
   const manualMacInstall = platform === "mac" && !signed && !mockUpdates;
-  if (!manualMacInstall && !isDesktopPreviewVersion(version)) {
+  const manualInstall = manualMacInstall || (platform === "linux" && !mockUpdates);
+  if (!manualInstall && !isDesktopPreviewVersion(version)) {
     const publishConfig = yield* resolveGitHubPublishConfig(updateChannel);
     if (publishConfig) {
       buildConfig.publish = [publishConfig];
@@ -4109,9 +4102,6 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     });
   }
 
-  const webAssetBrand = resolveDesktopWebAssetBrand(appVersion);
-  yield* applyWebBrandAssets(webAssetBrand, "apps/server/dist/client");
-  yield* Effect.log(`[desktop-artifact] Applied ${webAssetBrand} web client branding.`);
   yield* validateBundledClientAssets(path.dirname(bundledClientEntry));
 
   yield* fs.makeDirectory(path.join(stageAppDir, "apps/desktop"), { recursive: true });
