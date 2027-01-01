@@ -21,3 +21,12 @@ NodeAssert.equal(
   "2815009d7dbd830566582f645fa82db9ff42834d28020a08b545e8402a511908",
   "Update the approved icon when the provisional K is replaced",
 );
+NodeAssert.deepEqual(
+  NodeFS.readFileSync("apps/web/public/icon-512x512.png"),
+  NodeFS.readFileSync(iconPath),
+  "The packaged web icons must show the fork logo",
+);
+for (const file of ["T3AppIcon.tsx", "t3WordmarkPath.ts"]) {
+  const source = NodeFS.readFileSync(`apps/web/src/components/${file}`, "utf8");
+  NodeAssert.match(source, /kaicode(?:-180)?\.png/, `${file} must use the fork logo`);
+}

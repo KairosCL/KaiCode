@@ -427,12 +427,13 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
-  it.effect("names updatable AppImages without a version and apart per channel", () =>
+  it.effect("names AppImages without a version or update feed and apart per channel", () =>
     Effect.gen(function* () {
       const linuxIdentity = (version: string) =>
         createBuildConfig("linux", "AppImage", version, false, false, undefined, undefined).pipe(
           Effect.map((config) => ({
             name: config.productName,
+            publish: config.publish,
             artifact: (config.appImage as { artifactName: string }).artifactName,
             icon: resolveDesktopBuildIconAssets(version).linuxIconPng,
           })),
@@ -443,12 +444,14 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
 
       assert.deepEqual(stable, {
         name: "KaiCode",
+        publish: null,
         artifact: "KaiCode-${arch}.${ext}",
         icon: "apps/web/public/kaicode.png",
       });
       assert.deepEqual(yield* linuxIdentity("0.0.37-kaicode.g0123456789ab"), stable);
       assert.deepEqual(nightly, {
         name: "KaiCode (Nightly)",
+        publish: null,
         artifact: "KaiCode-Nightly-${arch}.${ext}",
         icon: "apps/web/public/kaicode.png",
       });

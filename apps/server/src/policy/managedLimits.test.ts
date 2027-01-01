@@ -13,6 +13,7 @@ import * as NetService from "@t3tools/shared/Net";
 import * as EnvironmentAuthPolicy from "../auth/EnvironmentAuthPolicy.ts";
 import * as ManagedLimits from "./managedLimits.ts";
 import * as ManagedPolicy from "./ManagedPolicy.ts";
+import { managedUpdateRefusal } from "./managedUpdates.ts";
 
 const policy = (limits?: ManagedPolicyDocument["limits"]) => ({
   document: {
@@ -427,3 +428,9 @@ it.effect(
     }).pipe(Effect.provideService(NetService.NetService, portFree));
   },
 );
+
+it("refuses every update on a KaiCode build, which would install T3 Code", () => {
+  const refusal = managedUpdateRefusal(undefined, "stable", "0.1.18-kaicode.g0123456789ab");
+  assert.include(refusal, "https://github.com/KairosCL/KaiCode/releases");
+  assert.isUndefined(managedUpdateRefusal(undefined, "stable", "0.1.18"));
+});
